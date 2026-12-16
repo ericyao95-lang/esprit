@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esprit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-180.png">
+<meta name="theme-color" content="#e9edf3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1220" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Esprit">
+<meta name="claude:search" content="Application personnelle d'entraînement de l'esprit sur 90 jours : concentration, mémoire et rapidité de raisonnement. Elle propose une routine quotidienne, un bloc de concentration chronométré, un exercice d'empan de chiffres, un sprint de calcul mental de 60 secondes et un suivi des records. Style sobre bleu nuit, clair et sombre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : bleu nuit et ambre. Une colonne, des cartes par exercice, chiffres en grand pour les épreuves. */
+:root{
+  --bg:#e9edf3; --card:#f7f9fc; --ink:#121a2b; --muted:#566178; --line:#cdd5e3;
+  --accent:#2c4a9a; --accent-ink:#ffffff; --soft:#dbe4f6;
+  --amber:#9a5b00; --amber-bg:#f7e7cc;
+  --display:'Shippori Mincho','Noto Serif',Georgia,serif; --body:'Figtree',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1220; --card:#141d31; --ink:#e7ecf7; --muted:#9aa8c4; --line:#27334d;
+  --accent:#8fb0ff; --accent-ink:#0a1124; --soft:#1c2a4a;
+  --amber:#f0b765; --amber-bg:#3a2b12; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0c1220; --card:#141d31; --ink:#e7ecf7; --muted:#9aa8c4; --line:#27334d;
+  --accent:#8fb0ff; --accent-ink:#0a1124; --soft:#1c2a4a;
+  --amber:#f0b765; --amber-bg:#3a2b12; color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.55;font-size:16px}
+h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+header h1{font-size:30px}
+.tag{color:var(--muted);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card h2{font-size:21px;margin-bottom:6px}
+.muted{color:var(--muted)}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:11px 18px;font-weight:600}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;margin-right:6px;background:var(--soft);color:var(--accent)}
+.chip.a{background:var(--amber-bg);color:var(--amber)}
+.dd p{margin:8px 0 0}
+.clock{font-variant-numeric:tabular-nums;font-size:42px;text-align:center;font-family:var(--display)}
+.digits{font-family:var(--display);font-size:56px;text-align:center;min-height:72px;font-variant-numeric:tabular-nums}
+.qline{font-family:var(--display);font-size:34px;text-align:center;min-height:48px;font-variant-numeric:tabular-nums}
+input[type=text]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:20px}
+textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.logline{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.logline:first-of-type{border-top:0}
+.chip.w{background:var(--line);color:var(--muted)}
+.ev{border-top:1px solid var(--line);padding:12px 0}
+.ev:first-of-type{border-top:0}
+.ev b{font-family:var(--display);font-size:17px}
+.ev p{margin:6px 0 0;font-size:15px}
+.ev .ref{font-size:13px;color:var(--muted)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-bottom:10px}
+summary{padding:14px 0;font-weight:600;cursor:pointer}
+details p{margin:0 0 12px}
+.now summary{color:var(--accent)}
+label{display:block;font-weight:600;margin:12px 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Esprit</h1><button class="btn ghost" id="themeBtn" type="button" aria-label="Changer de thème">Thème</button></header>
+<p class="tag">Mémoire, concentration, rapidité de raisonnement : 90 jours de pratique.</p>
+
+<div class="card">
+  <h2>Ce que fait ce programme</h2>
+  <p class="muted" style="margin:0">Ces exercices améliorent ce qu'ils entraînent : ta mémoire de chiffres, ton calcul, ta tenue d'attention. Les études ne montrent pas qu'ils élèvent le QI général. Ce qui aide le plus la pensée : sommeil suffisant, activité physique, pratique difficile, répétition espacée.</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><b id="stSpan">-</b><span>meilleur empan</span></div>
+  <div class="stat"><b id="stSprint">-</b><span>meilleur sprint</span></div>
+  <div class="stat"><b id="stFocus">0</b><span>min de concentration</span></div>
+</div>
+
+<div class="card dd" id="brWeek"></div>
+
+<div class="card">
+  <h2>Concentration</h2>
+  <p class="muted" id="fcHint" style="margin:0"></p>
+  <div class="clock" id="fcClock">20:00</div>
+  <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="fcStart" type="button">Démarrer</button><button class="btn ghost" id="fcDist" type="button" hidden>Distraction : <span id="fcN">0</span></button><button class="btn ghost" id="fcStop" type="button" hidden>Terminer</button></div>
+  <p class="muted" id="fcMsg" role="status" style="margin:10px 0 0"></p>
+</div>
+
+<div class="card">
+  <h2>Mémoire : empan de chiffres</h2>
+  <p class="muted" style="margin:0">Des chiffres apparaissent un par un. Tape-les ensuite dans l'ordre. Deux erreurs et l'exercice s'arrête.</p>
+  <div class="digits" id="spBox" aria-live="polite">-</div>
+  <div class="row" id="spIn" hidden><input type="text" id="spAns" inputmode="numeric" autocomplete="off" aria-label="Chiffres vus" style="flex:1;min-width:0"><button class="btn" id="spOk" type="button">Valider</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="spGo" type="button">Démarrer</button></div>
+  <p class="muted" id="spMsg" role="status" style="margin:10px 0 0"></p>
+</div>
+
+<div class="card">
+  <h2>Raisonnement : calcul mental en 60 secondes</h2>
+  <p class="muted" style="margin:0">Réponds au plus vite, sans calculatrice. La difficulté monte quand ton meilleur score monte.</p>
+  <div class="clock" id="srClock" style="font-size:28px">60</div>
+  <div class="qline" id="srQ" aria-live="polite">-</div>
+  <div class="row" id="srIn" hidden><input type="text" id="srA" inputmode="numeric" autocomplete="off" aria-label="Ta réponse" style="flex:1;min-width:0"><button class="btn" id="srOk" type="button">OK</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="srGo" type="button">Démarrer</button></div>
+  <p class="muted" id="srMsg" role="status" style="margin:10px 0 0"></p>
+</div>
+
+<div class="card">
+  <h2>Attention : test de Stroop</h2>
+  <p class="muted" style="margin:0">Un mot de couleur s'affiche, écrit dans une autre couleur. Appuie sur la couleur de l'encre, pas sur le mot lu. 20 essais. Ce test mesure ton contrôle de l'attention : plus le temps médian est bas, mieux c'est.</p>
+  <div class="digits" id="stWord" aria-live="polite">-</div>
+  <div class="row" id="stBtns" style="justify-content:center" hidden></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="stGo" type="button">Démarrer</button></div>
+  <p class="muted" id="stMsg" role="status" style="margin:10px 0 0"></p>
+</div>
+
+<div class="card">
+  <h2>Vitesse : temps de réaction</h2>
+  <p class="muted" style="margin:0">Attends que le bouton devienne orange, puis appuie le plus vite possible. 5 essais. Si tu appuies trop tôt, l'essai recommence.</p>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="rtBtn" type="button" style="width:100%;padding:34px 10px;font-size:18px">Appuie pour commencer</button></div>
+  <p class="muted" id="rtMsg" role="status" style="margin:10px 0 0"></p>
+</div>
+
+<div class="card">
+  <h2>Mémoire : rappel de 10 mots</h2>
+  <p class="muted" style="margin:0">Dix mots s'affichent pendant 60 secondes. Pour les retenir, utilise la méthode des lieux : place chaque mot dans une pièce ou un endroit que tu connais, dans un ordre fixe, avec une image vivante. Ensuite, écris ceux dont tu te souviens.</p>
+  <div id="rcList" class="qline" style="font-size:22px;line-height:1.6;min-height:0;margin:10px 0"></div>
+  <textarea id="rcAns" rows="3" hidden placeholder="Écris les mots dont tu te souviens, séparés par des espaces" aria-label="Mots retenus"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn" id="rcGo" type="button">Démarrer</button><button class="btn" id="rcOk" type="button" hidden>Valider</button></div>
+  <p class="muted" id="rcMsg" role="status" style="margin:10px 0 0"></p>
+</div>
+
+<div class="card">
+  <h2>Hygiène de vie : le socle du cerveau</h2>
+  <p class="muted" style="margin:0 0 8px">Le sommeil et le mouvement pèsent plus sur ta performance mentale que n'importe quel exercice. Note ta journée.</p>
+  <label for="lfSleep">Heures de sommeil cette nuit</label><input type="text" id="lfSleep" inputmode="decimal" autocomplete="off" style="font-size:16px">
+  <label for="lfMove">Minutes de mouvement aujourd'hui (marche rapide, sport)</label><input type="text" id="lfMove" inputmode="numeric" autocomplete="off" style="font-size:16px">
+  <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="lfScreen"> Écran coupé au moins 30 minutes avant de dormir</label>
+  <div class="row" style="margin-top:12px"><button class="btn" id="lfSave" type="button">Enregistrer</button><span class="muted" id="lfMsg" role="status"></span></div>
+  <p id="lfSum" style="margin:12px 0 0"></p>
+</div>
+
+<div class="card">
+  <h2>Instantané de progression</h2>
+  <p class="muted" style="margin:0 0 8px">Aux jours 1, 30, 60 et 90, fais chaque test dans les mêmes conditions (reposé, même heure), puis enregistre tes meilleurs scores. C'est ta preuve mesurée.</p>
+  <div class="row"><button class="btn" id="snBtn" type="button">Enregistrer mes meilleurs scores</button></div>
+  <div id="snTab" style="margin-top:12px;overflow-x:auto"></div>
+</div>
+
+<div class="card">
+  <h2>Gateway : séance de focalisation</h2>
+  <p class="muted" style="margin:0 0 8px">Le Gateway Experience est un programme audio du Monroe Institute (Wave I Discovery, Wave II Threshold, Wave III Freedom) qui utilise le Hemi-Sync, des sons binauraux. Ses enregistrements sont commerciaux : cette application ne les contient pas. Elle reprend seulement la structure d'une séance, sans audio : affirmation, détente, ballon d'énergie (le REBAL du programme), puis une question posée à l'esprit, comme dans l'exercice « Problem Solving » de la Wave II.</p>
+  <div class="clock" id="gwClock" style="font-size:30px">15:00</div>
+  <p class="qline" id="gwStep" style="font-size:19px;min-height:0;margin:6px 0 10px">Prêt</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="gwGo" type="button">Démarrer (15 min)</button><button class="btn ghost" id="gwStop" type="button" hidden>Arrêter</button></div>
+  <p class="muted" id="gwMsg" role="status" style="margin:10px 0 0"></p>
+  <details style="margin-top:12px"><summary>Mon audio Gateway (mes propres fichiers)</summary>
+    <p class="muted">Les enregistrements du Monroe Institute sont protégés : l'application ne peut pas les contenir. Si tu les possèdes, choisis ici le fichier sur ton appareil. Il est lu directement, sans être envoyé nulle part, et il faut le rechoisir à chaque visite. Mets un casque stéréo.</p>
+    <input type="file" id="gwFile" accept="audio/*" aria-label="Choisir un fichier audio">
+    <audio id="gwAudio" controls style="width:100%;margin-top:10px" hidden></audio>
+  </details>
+  <details style="margin-top:12px"><summary>Sons binauraux générés par l'application</summary>
+    <p class="muted">Deux tons légèrement différents, un par oreille : ton cerveau perçoit un battement à la différence de fréquence. Casque stéréo obligatoire, volume bas. Ce ne sont pas les signaux Hemi-Sync, qui sont propriétaires : ce sont des tons simples générés ici. Les études donnent des effets mitigés.</p>
+    <label for="bbPre">Fréquence du battement</label>
+    <select id="bbPre" style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit">
+      <option value="6">6 Hz, thêta : relâchement profond</option>
+      <option value="10" selected>10 Hz, alpha : calme et attention détendue</option>
+      <option value="14">14 Hz, bêta basse : concentration éveillée</option>
+    </select>
+    <label for="bbVol">Volume</label><input type="range" id="bbVol" min="1" max="30" value="10" style="width:100%">
+    <div class="row" style="margin-top:12px"><button class="btn" id="bbGo" type="button">Lancer</button><button class="btn ghost" id="bbStop" type="button" hidden>Arrêter</button><span class="muted" id="bbMsg" role="status"></span></div>
+  </details>
+  <details style="margin-top:12px"><summary>Écrire ma question et ce qui est venu</summary>
+    <label for="gwQ">Ma question avant la séance</label><input type="text" id="gwQ" autocomplete="off" style="font-size:16px">
+    <label for="gwR">Ce qui est venu après</label><textarea id="gwR" rows="3"></textarea>
+    <div class="row" style="margin:12px 0"><button class="btn ghost" id="gwSave" type="button">Enregistrer dans mes résultats</button></div>
+  </details>
+</div>
+
+<div class="card">
+  <h2>Comprendre puis retenir</h2>
+  <p class="muted" style="margin:0 0 8px">Comprendre, c'est pouvoir expliquer avec tes mots, dire pourquoi, et donner un exemple. Lis 20 minutes un texte de ton domaine (finance, audit, data), ferme-le, puis remplis ces champs de mémoire. Ton explication devient ensuite trois cartes de révision espacée : ce que tu retiens, c'est ta compréhension et pas des phrases apprises par cœur.</p>
+  <label for="cpTitle">Sujet ou notion</label><input type="text" id="cpTitle" autocomplete="off" style="font-size:16px" placeholder="Ex : levier financier">
+  <label for="cpExp">Explique avec tes mots, comme à un débutant</label><textarea id="cpExp" rows="3"></textarea>
+  <label for="cpWhy">Pourquoi ça fonctionne ainsi ? Quelle est la cause ?</label><textarea id="cpWhy" rows="2"></textarea>
+  <label for="cpEx">Un exemple concret, tiré de ton travail ou d'un cas réel</label><textarea id="cpEx" rows="2"></textarea>
+  <label for="cpGap">Ce que je n'ai pas compris (à relire ou à demander)</label><textarea id="cpGap" rows="2"></textarea>
+  <div class="row" style="margin-top:12px"><button class="btn" id="cpGo" type="button">Créer mes cartes</button><span class="muted" id="cpMsg" role="status"></span></div>
+  <p class="muted" style="margin:12px 0 0">Si tu ne peux pas remplir un champ, c'est le signal : la compréhension n'est pas encore là. Relis, puis recommence avant de passer à la suite.</p>
+</div>
+
+<div class="card">
+  <h2>Mémoire durable : cartes de révision</h2>
+  <p class="muted" style="margin:0 0 10px">Se tester soi-même et espacer les révisions sont, d'après la recherche, parmi les méthodes les plus efficaces pour retenir. Écris une question et sa réponse. L'application te la repose à J+1, J+3, J+7, J+14, J+30 puis J+60. Essaie de répondre à voix haute avant de voir la réponse.</p>
+  <div id="cdDue"></div>
+  <details style="margin-top:12px"><summary>Ajouter une carte</summary>
+    <label for="cdQ">Question</label><input type="text" id="cdQ" autocomplete="off" style="font-size:16px">
+    <label for="cdA">Réponse</label><input type="text" id="cdA" autocomplete="off" style="font-size:16px">
+    <div class="row" style="margin:12px 0"><button class="btn" id="cdAdd" type="button">Ajouter</button><span class="muted" id="cdMsg" role="status"></span></div>
+  </details>
+</div>
+
+<div class="card">
+  <h2>Mes résultats</h2>
+  <div id="brScores"></div>
+</div>
+
+<h2 style="font-size:21px;margin:22px 0 10px">Les 12 semaines</h2>
+<div id="allWeeks"></div>
+
+<div class="card">
+  <h2>Ce que dit la recherche</h2>
+  <p class="muted" style="margin:0 0 6px">Le niveau de preuve est indiqué pour chaque méthode. Vérifie les références avant de les citer dans un travail académique.</p>
+  <div class="ev"><b>Se tester (récupération active)</b> <span class="chip">Preuve solide</span><p>Se forcer à retrouver une information fait mieux retenir que la relire.</p><p class="ref">Roediger et Karpicke, 2006, Psychological Science.</p></div>
+  <div class="ev"><b>Espacer les révisions</b> <span class="chip">Preuve solide</span><p>Répartir les révisions dans le temps donne une meilleure rétention que tout concentrer d'un coup.</p><p class="ref">Cepeda et coll., 2006, Psychological Bulletin.</p></div>
+  <div class="ev"><b>Dormir assez</b> <span class="chip">Preuve solide</span><p>Le sommeil joue un rôle dans la consolidation des souvenirs.</p><p class="ref">Diekelmann et Born, 2010, Nature Reviews Neuroscience.</p></div>
+  <div class="ev"><b>La pratique délibérée</b> <span class="chip a">Preuve modérée</span><p>Travailler un peu au-dessus de son niveau, avec un retour d'information, fait progresser. Son poids exact varie beaucoup selon les domaines.</p><p class="ref">Ericsson, Krampe et Tesch-Römer, 1993, Psychological Review. Macnamara, Hambrick et Oswald, 2014, Psychological Science.</p></div>
+  <div class="ev"><b>L'activité physique</b> <span class="chip a">Preuve modérée</span><p>Elle est associée à une meilleure santé cognitive. Une étude marquante portait surtout sur des adultes plus âgés.</p><p class="ref">Erickson et coll., 2011, PNAS.</p></div>
+  <div class="ev"><b>Les jeux d'entraînement cérébral</b> <span class="chip w">Preuve faible</span><p>On progresse sur l'exercice entraîné. Le transfert vers l'intelligence générale reste peu démontré.</p><p class="ref">Melby-Lervåg et Hulme, 2013, Developmental Psychology. Simons et coll., 2016, Psychological Science in the Public Interest.</p></div>
+  <div class="ev"><b>Sons binauraux (Hemi-Sync, Gateway)</b> <span class="chip w">Preuve mitigée</span><p>Une méta-analyse de 22 études trouve un effet moyen (g = 0,45) sur la mémoire, l'attention et l'anxiété, qui dépend de la fréquence et de la durée d'écoute. Une méta-analyse de 2023 sur la mémoire et l'attention conclut à des résultats mêlés. Une étude sur des sons à 40 Hz ne trouve aucun effet sur l'attention. Les affirmations du Monroe Institute (« scientifiquement prouvé », états élargis de conscience) viennent de ses propres documents : je ne les ai pas vues confirmées par des études indépendantes.</p><p class="ref">Psychological Research, 2019, 83(2), 357-372. Psychological Research, 2023, 87(4), 951-963. Leistiko et coll., 2023, PMC10157589.</p></div>
+  <div class="ev"><b>Comprendre en profondeur (auto-explication, questions « pourquoi »)</b> <span class="chip a">Preuve modérée</span><p>Une grande revue de techniques d'apprentissage classe le test de soi et la révision espacée comme très utiles, et l'auto-explication et les questions « pourquoi » comme modérément utiles. C'est pour cela que l'exercice « Comprendre puis retenir » combine les deux.</p><p class="ref">Dunlosky et coll., 2013, Psychological Science in the Public Interest.</p></div>
+  <div class="ev"><b>Le test de Stroop</b> <span class="chip">Outil de mesure classique</span><p>Il mesure la capacité à inhiber une réponse automatique, une composante du contrôle de l'attention. Ici, il sert à suivre ta progression, pas à poser un diagnostic.</p><p class="ref">Stroop, 1935, Journal of Experimental Psychology.</p></div>
+  <div class="ev"><b>La méthode des lieux</b> <span class="chip a">Preuve modérée</span><p>Associer des éléments à un parcours de lieux connus aide à retenir des listes. Les gains portent sur la tâche entraînée.</p></div>
+  <div class="ev"><b>Ce que le programme peut et ne peut pas faire</b><p>Je ne promets pas un « super cerveau » : je te donne les leviers les mieux étayés, et une façon de mesurer si ça marche pour toi.</p></div>
+  <div class="ev"><b>Mesurer ta propre progression</b><p>Aux jours 1, 30, 60 et 90, fais trois essais d'empan et trois sprints, à la même heure et reposé, puis note le meilleur de chaque. Ta courbe est plus fiable que ton impression.</p></div>
+</div>
+
+<div class="card">
+  <h2>Sauvegarde</h2>
+  <p class="muted" style="margin:0 0 8px">Tes données restent dans ce navigateur, sur cet appareil. Copie la sauvegarde pour la garder ailleurs, puis recolle-la ici pour restaurer.</p>
+  <div class="row"><button class="btn ghost" id="bkCopy" type="button">Copier la sauvegarde</button><button class="btn ghost" id="bkRestore" type="button">Restaurer</button><span class="muted" id="bkMsg" role="status"></span></div>
+  <label for="bkText">Coller une sauvegarde</label>
+  <textarea id="bkText" rows="3" placeholder="Colle ici le texte de ta sauvegarde"></textarea>
+</div>
+</div>
+
+<script>
+(function(){
+var KEY='esprit-v1';
+var DEF=function(){return {start:0,span:0,sprint:0,focusMin:0,log:[],cards:[],stroop:0,rt:0,recall:0,life:{},snap:[]};};
+var S=DEF();
+try{var raw=localStorage.getItem(KEY);if(raw){S=Object.assign(DEF(),JSON.parse(raw));}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+$('themeBtn').addEventListener('click',function(){
+  var r=document.documentElement,cur=r.getAttribute('data-theme');
+  if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  r.setAttribute('data-theme',cur==='dark'?'light':'dark');
+});
+
+var BR=[
+ ['Installer les habitudes','20 minutes sur une seule tâche, téléphone hors de portée.','Après chaque lecture, ferme le livre et écris cinq lignes de mémoire.','Un sprint de calcul mental par jour.'],
+ ['Éliminer les distractions','Notifications coupées, téléphone dans une autre pièce.','Relis tes notes à J+1, J+3 et J+7 (répétition espacée).','Un sprint par jour et un problème de logique.'],
+ ['Mémoire de travail','25 minutes sur une seule tâche.','Empan de chiffres, cinq essais par jour. Raconte en trois phrases ce que tu viens de lire.','Calcul mental avec multiplications à deux chiffres.'],
+ ['Les lieux de mémoire','25 minutes, une tâche, un objectif écrit avant de commencer.','Méthode des lieux : associe 10 éléments à 10 endroits que tu connais bien.','Pourcentages et variations de tête (+12 %, −8 %).'],
+ ['Lire et synthétiser','Lis 20 pages sans interruption.','Résume en cinq lignes, puis explique à voix haute comme à un débutant.','Lis un bilan et tire trois conclusions en 10 minutes.'],
+ ['Chaînes de raisonnement','30 minutes sans changer d’onglet.','Cartes espacées sur tes cours de finance.','Décompose chaque problème en étapes écrites avant de calculer.'],
+ ['Estimer vite','30 minutes, avec une pause de 5 minutes après.','Récite de mémoire une liste de 12 éléments, dans l’ordre puis à l’envers.','Une estimation d’ordre de grandeur par jour (type Fermi).'],
+ ['Ratios de tête','30 minutes, tâche la plus difficile en premier.','Retiens 10 ratios financiers avec leur formule.','Calcule marge, endettement et rentabilité de tête sur des chiffres simples.'],
+ ['Cas complets','35 minutes en profondeur.','Reconstitue de mémoire le plan d’un chapitre lu hier.','Un cas de finance de 20 minutes : lire, calculer, conclure.'],
+ ['Vitesse et précision','35 minutes, ne regarde ton téléphone qu’à la pause.','Empan de chiffres, puis la même liste à l’envers.','Sprint de calcul : vise zéro erreur avant de chercher la vitesse.'],
+ ['Sous contrainte','35 minutes avec minuteur, même fatigué.','Restitue de mémoire une page entière que tu as lue.','Résous un problème en temps limité, puis analyse tes erreurs.'],
+ ['Bilan et nouveau cycle','40 minutes de travail profond.','Teste-toi sur tout ce que tu as appris en 90 jours.','Compare tes scores du jour 1 et du jour 90, puis choisis ton prochain défi.']
+];
+var FM=[20,20,25,25,25,30,30,30,35,35,35,40];
+var ctx=null,fT=null,fEnd=0,fDist=0,fTot=0,brArm=false;
+function bday(){if(!S.start){S.start=Date.now();save();}return Math.min(90,Math.floor((Date.now()-S.start)/86400000)+1);}
+function bweek(){return Math.min(11,Math.floor((bday()-1)/7));}
+function blog(k,v){S.log.push({t:Date.now(),k:k,v:v});S.log=S.log.slice(-60);save();render();}
+function ac(){try{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();}if(ctx.state==='suspended')ctx.resume();}catch(e){ctx=null;}}
+function bell(){
+  try{
+    if(!ctx)return;
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.value=432;o.connect(g);g.connect(ctx.destination);
+    g.gain.setValueAtTime(0.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.35,ctx.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+3.5);
+    o.start();o.stop(ctx.currentTime+3.6);
+  }catch(e){}
+}
+
+function render(){
+  var d=bday(),w=bweek(),x=BR[w];
+  $('brWeek').innerHTML='<h2>Jour '+d+' sur 90 : '+x[0]+'</h2><p class="muted">Semaine '+(w+1)+' sur 12. Routine du jour, environ 60 minutes.</p><p><span class="chip">Concentration</span>'+x[1]+'</p><p><span class="chip">Mémoire</span>'+x[2]+'</p><p><span class="chip">Raisonnement</span>'+x[3]+'</p><p><span class="chip a">Compréhension</span>Lis 20 minutes un texte de ton domaine, puis remplis « Comprendre puis retenir ». Révise tes cartes du jour.</p><div class="row" style="margin-top:12px"><button class="btn ghost" id="brReset" type="button">'+(brArm?'Confirmer le retour à zéro':'Recommencer à zéro')+'</button></div>';
+  $('brReset').addEventListener('click',function(){if(!brArm){brArm=true;render();return;}brArm=false;S.start=Date.now();save();render();});
+  $('fcHint').textContent='Bloc de '+FM[w]+' minutes sur une seule tâche. Touche « Distraction » chaque fois que ton attention part.';
+  if(!fT)$('fcClock').textContent=('0'+FM[w]).slice(-2)+':00';
+  $('stSpan').textContent=S.span||'-';$('stSprint').textContent=S.sprint||'-';$('stFocus').textContent=S.focusMin;
+  var L=S.log.slice(-8).reverse();
+  $('brScores').innerHTML=L.length?L.map(function(l){return '<div class="logline"><span>'+new Date(l.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+esc(l.k)+'</span><span>'+esc(l.v)+'</span></div>';}).join(''):'<p class="muted" style="margin:0">Aucun résultat pour l’instant. Lance un exercice.</p>';
+  if([1,30,60,90].indexOf(d)>-1){$('brWeek').insertAdjacentHTML('beforeend','<p style="margin-top:12px"><span class="chip a">Jour de mesure</span>Fais aujourd’hui le Stroop, le temps de réaction, le rappel de 10 mots, l’empan et le sprint, puis enregistre un instantané.</p>');}
+  renderExtra();
+  $('allWeeks').innerHTML=BR.map(function(b,i){return '<details'+(i===w?' open class="now"':'')+'><summary>Semaine '+(i+1)+' : '+b[0]+(i===w?' (en cours)':'')+'</summary><p><span class="chip">Concentration</span>'+b[1]+'</p><p><span class="chip">Mémoire</span>'+b[2]+'</p><p><span class="chip">Raisonnement</span>'+b[3]+'</p></details>';}).join('');
+}
+
+/* concentration */
+function fcEnd(done){
+  clearInterval(fT);fT=null;
+  var mins=Math.round((fTot-Math.max(0,fEnd-Date.now()))/60000);
+  $('fcStart').hidden=false;$('fcStop').hidden=true;$('fcDist').hidden=true;
+  if(done)bell();
+  if(mins>=1){
+    S.focusMin+=mins;
+    $('fcMsg').textContent=mins+' minutes de concentration, '+fDist+' distraction'+(fDist>1?'s':'')+'. '+(fDist<=2?'Très bon bloc.':'Chaque retour compte : c’est ça qui entraîne l’attention.');
+    blog('Concentration',mins+' min, '+fDist+' dist.');
+  }else{$('fcMsg').textContent='Bloc trop court pour être compté.';render();}
+}
+$('fcStart').addEventListener('click',function(){
+  ac();fTot=FM[bweek()]*60000;fEnd=Date.now()+fTot;fDist=0;$('fcN').textContent='0';$('fcMsg').textContent='';
+  $('fcStart').hidden=true;$('fcStop').hidden=false;$('fcDist').hidden=false;bell();
+  fT=setInterval(function(){
+    var l=Math.max(0,fEnd-Date.now()),s=Math.ceil(l/1000);
+    $('fcClock').textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2);
+    if(l<=0)fcEnd(true);
+  },250);
+});
+$('fcDist').addEventListener('click',function(){fDist++;$('fcN').textContent=fDist;});
+$('fcStop').addEventListener('click',function(){fcEnd(false);});
+
+/* mémoire : empan de chiffres */
+var sp=null;
+function spShow(){
+  var seq='',i;for(i=0;i<sp.len;i++)seq+=Math.floor(Math.random()*10);
+  sp.seq=seq;$('spIn').hidden=true;$('spGo').hidden=true;$('spMsg').textContent='Mémorise ('+sp.len+' chiffres).';$('spBox').textContent='';
+  var step=function(k){
+    if(k<seq.length){
+      $('spBox').textContent=seq.charAt(k);
+      setTimeout(function(){$('spBox').textContent='';setTimeout(function(){step(k+1);},250);},650);
+    }else{
+      $('spBox').textContent='?';$('spIn').hidden=false;$('spAns').value='';$('spAns').focus();$('spMsg').textContent='Tape la suite de chiffres dans l’ordre.';
+    }
+  };
+  setTimeout(function(){step(0);},700);
+}
+function spEnd(){
+  S.span=Math.max(S.span||0,sp.best);
+  $('spIn').hidden=true;$('spGo').hidden=false;$('spGo').textContent='Recommencer';
+  $('spBox').textContent='-';$('spMsg').textContent='Terminé : tu as retenu jusqu’à '+sp.best+' chiffres.';
+  blog('Empan',sp.best+' chiffres');
+}
+function spCheck(){
+  var a=$('spAns').value.replace(/\s/g,'');
+  if(a===sp.seq){sp.best=Math.max(sp.best,sp.len);sp.len++;$('spMsg').textContent='Juste.';spShow();}
+  else{
+    sp.lives--;
+    if(sp.lives<=0){$('spMsg').textContent='Raté, c’était '+sp.seq+'.';spEnd();}
+    else{$('spIn').hidden=true;$('spMsg').textContent='Raté, c’était '+sp.seq+'. Il te reste une vie.';setTimeout(spShow,1800);}
+  }
+}
+$('spGo').addEventListener('click',function(){sp={len:Math.max(4,(S.span||4)-1),lives:2,best:0};spShow();});
+$('spOk').addEventListener('click',spCheck);
+$('spAns').addEventListener('keydown',function(e){if(e.key==='Enter')spCheck();});
+
+/* raisonnement : calcul mental */
+var sr=null,srT=null;
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function srNext(){
+  var best=S.sprint||0,lvl=best<8?1:(best<14?2:3),r=Math.random(),a,b,txt,ans,t;
+  if(lvl===1){
+    a=rnd(10,99);b=rnd(10,99);
+    if(r<0.5){txt=a+' + '+b;ans=a+b;}else{if(b>a){t=a;a=b;b=t;}txt=a+' − '+b;ans=a-b;}
+  }else if(lvl===2){
+    if(r<0.4){a=rnd(100,499);b=rnd(100,499);txt=a+' + '+b;ans=a+b;}
+    else{a=rnd(12,99);b=rnd(3,9);txt=a+' × '+b;ans=a*b;}
+  }else{
+    if(r<0.5){a=rnd(12,49);b=rnd(11,29);txt=a+' × '+b;ans=a*b;}
+    else{var p=[5,10,15,20,25,30,35,40][rnd(0,7)],n=20*rnd(2,25);txt=p+' % de '+n;ans=p*n/100;}
+  }
+  sr.ans=ans;$('srQ').textContent=txt+' =';$('srA').value='';$('srA').focus();
+}
+function srEnd(){
+  clearInterval(srT);srT=null;
+  $('srIn').hidden=true;$('srGo').hidden=false;$('srGo').textContent='Recommencer';$('srQ').textContent='-';$('srClock').textContent='60';
+  var rec=sr.ok>(S.sprint||0);
+  S.sprint=Math.max(S.sprint||0,sr.ok);
+  $('srMsg').textContent=sr.ok+' bonnes réponses sur '+sr.tot+'.'+(rec?' Nouveau record.':'');
+  blog('Sprint',sr.ok+' sur '+sr.tot);
+}
+function srCheck(){
+  var v=parseInt($('srA').value.trim(),10);
+  if(isNaN(v))return;
+  sr.tot++;if(v===sr.ans)sr.ok++;
+  srNext();
+}
+$('srGo').addEventListener('click',function(){
+  sr={ok:0,tot:0,end:Date.now()+60000,ans:0};$('srMsg').textContent='';$('srGo').hidden=true;$('srIn').hidden=false;srNext();
+  srT=setInterval(function(){var l=Math.max(0,sr.end-Date.now());$('srClock').textContent=Math.ceil(l/1000);if(l<=0)srEnd();},250);
+});
+$('srOk').addEventListener('click',srCheck);
+$('srA').addEventListener('keydown',function(e){if(e.key==='Enter')srCheck();});
+
+/* Stroop */
+var SC=[['ROUGE','#d93025'],['BLEU','#1a73e8'],['VERT','#1e8e3e'],['JAUNE','#e8a400']],st=null;
+$('stBtns').innerHTML=SC.map(function(c,i){return '<button class="btn ghost" type="button" data-i="'+i+'" style="min-width:80px">'+c[0].charAt(0)+c[0].slice(1).toLowerCase()+'</button>';}).join('');
+function stNext(){
+  var w=rnd(0,3),i=Math.random()<0.75?(w+rnd(1,3))%4:w;
+  st.ink=i;$('stWord').textContent=SC[w][0];$('stWord').style.color=SC[i][1];st.t0=performance.now();
+}
+function stEnd(){
+  var ts=st.times.slice().sort(function(a,b){return a-b;}),med=ts.length?Math.round(ts[Math.floor(ts.length/2)]):0,acc=st.ok/20;
+  $('stBtns').hidden=true;$('stGo').hidden=false;$('stGo').textContent='Recommencer';$('stWord').textContent='-';$('stWord').style.color='';
+  var rec=acc>=0.9&&med>0&&(!S.stroop||med<S.stroop);
+  if(rec)S.stroop=med;
+  $('stMsg').textContent=st.ok+' bonnes réponses sur 20, temps médian '+med+' ms.'+(acc<0.9?' Score non compté : vise au moins 18 sur 20.':(rec?' Nouveau record.':''));
+  blog('Stroop',med+' ms, '+st.ok+'/20');
+}
+$('stGo').addEventListener('click',function(){st={n:0,ok:0,times:[],ink:0,t0:0};$('stGo').hidden=true;$('stBtns').hidden=false;$('stMsg').textContent='';stNext();});
+$('stBtns').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b||!st)return;
+  var ok=parseInt(b.getAttribute('data-i'),10)===st.ink;
+  if(ok){st.ok++;st.times.push(performance.now()-st.t0);}
+  st.n++;if(st.n>=20){stEnd();}else{stNext();}
+});
+
+/* temps de réaction */
+var rt={s:'idle',n:0,ts:[],to:null,t0:0};
+function rtArm(){
+  rt.s='wait';$('rtBtn').textContent='Attends…';$('rtBtn').style.background='';$('rtBtn').style.color='';
+  rt.to=setTimeout(function(){rt.s='go';rt.t0=performance.now();$('rtBtn').textContent='Maintenant !';$('rtBtn').style.background='#e8a400';$('rtBtn').style.color='#121a2b';},rnd(1500,4000));
+}
+$('rtBtn').addEventListener('click',function(){
+  if(rt.s==='idle'){rt.n=0;rt.ts=[];$('rtMsg').textContent='';rtArm();return;}
+  if(rt.s==='wait'){clearTimeout(rt.to);$('rtMsg').textContent='Trop tôt, l’essai recommence.';rtArm();return;}
+  if(rt.s==='go'){
+    var t=Math.round(performance.now()-rt.t0);rt.ts.push(t);rt.n++;$('rtMsg').textContent='Essai '+rt.n+' : '+t+' ms';
+    if(rt.n>=5){
+      var m=Math.round(rt.ts.reduce(function(a,b){return a+b;},0)/5);rt.s='idle';$('rtBtn').textContent='Recommencer';$('rtBtn').style.background='';$('rtBtn').style.color='';
+      var rec=!S.rt||m<S.rt;if(rec)S.rt=m;
+      $('rtMsg').textContent='Moyenne de 5 essais : '+m+' ms.'+(rec?' Nouveau record.':'');blog('Réaction',m+' ms');
+    }else{rtArm();}
+  }
+});
+
+/* rappel de 10 mots */
+var WORDS=['maison','arbre','voiture','livre','fenêtre','montagne','chemin','bouteille','horloge','jardin','bateau','fromage','miroir','pont','lampe','cheval','clé','soleil','tableau','valise','rivière','chapeau','escalier','pomme','cloche','nuage','couteau','marché','sable','bougie','tambour','échelle','papillon','guitare','balcon','racine','casque','fontaine','tapis','orange','crayon','carte','plage','banc','tomate','ballon','porte','étoile','forêt','chaise'];
+var rc=null,rcT=null;
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+$('rcGo').addEventListener('click',function(){
+  var pool=WORDS.slice(),pick=[],i;for(i=0;i<10;i++){pick.push(pool.splice(rnd(0,pool.length-1),1)[0]);}
+  rc={w:pick,end:Date.now()+60000};$('rcGo').hidden=true;$('rcOk').hidden=true;$('rcAns').hidden=true;$('rcMsg').textContent='';
+  $('rcList').innerHTML=pick.map(function(w,k){return (k+1)+'. '+w;}).join('<br>');
+  rcT=setInterval(function(){
+    var l=Math.max(0,rc.end-Date.now());$('rcMsg').textContent='Mémorise : '+Math.ceil(l/1000)+' s';
+    if(l<=0){clearInterval(rcT);$('rcList').textContent='';$('rcAns').hidden=false;$('rcAns').value='';$('rcOk').hidden=false;$('rcMsg').textContent='Écris les mots dont tu te souviens.';$('rcAns').focus();}
+  },250);
+});
+$('rcOk').addEventListener('click',function(){
+  var got=norm($('rcAns').value).split(/[^a-z]+/).filter(Boolean),found=0,miss=[];
+  rc.w.forEach(function(w){if(got.indexOf(norm(w))>-1)found++;else miss.push(w);});
+  var rec=found>(S.recall||0);S.recall=Math.max(S.recall||0,found);
+  $('rcAns').hidden=true;$('rcOk').hidden=true;$('rcGo').hidden=false;$('rcGo').textContent='Recommencer';
+  $('rcMsg').textContent=found+' mots sur 10.'+(rec?' Nouveau record.':'')+(miss.length?' Oubliés : '+miss.join(', ')+'.':'');
+  blog('Rappel',found+' sur 10');
+});
+
+/* hygiène de vie, instantanés */
+function today(){return new Date().toISOString().slice(0,10);}
+function renderExtra(){
+  var k,days=[],i,sl=[],mv=0,sc=0,L=S.life||{};
+  for(i=0;i<7;i++){k=new Date(Date.now()-i*86400000).toISOString().slice(0,10);if(L[k])days.push(L[k]);}
+  days.forEach(function(x){if(x.sleep>0)sl.push(x.sleep);if(x.move>=30)mv++;if(x.screen)sc++;});
+  var avg=sl.length?(sl.reduce(function(a,b){return a+b;},0)/sl.length):0;
+  $('lfSum').innerHTML=days.length?('Sur '+(days.length>1?'tes '+days.length+' derniers jours notés':'ton dernier jour noté')+' : sommeil moyen '+avg.toFixed(1).replace('.',',')+' h, mouvement d’au moins 30 min '+mv+' jour'+(mv>1?'s':'')+', écran coupé '+sc+' fois.'+(avg&&avg<7?' Sous 7 heures de moyenne : c’est le premier levier à corriger, avant tout exercice.':'')):'<span class="muted">Aucun jour noté pour l’instant.</span>';
+  var rows=S.snap||[];
+  $('snTab').innerHTML=rows.length?'<table style="width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums"><tr style="text-align:left;color:var(--muted)"><th>Jour</th><th>Empan</th><th>Sprint</th><th>Stroop</th><th>Réaction</th><th>Rappel</th></tr>'+rows.map(function(r){return '<tr style="border-top:1px solid var(--line)"><td>'+r.d+'</td><td>'+(r.span||'-')+'</td><td>'+(r.sprint||'-')+'</td><td>'+(r.stroop?r.stroop+' ms':'-')+'</td><td>'+(r.rt?r.rt+' ms':'-')+'</td><td>'+(r.recall||'-')+'</td></tr>';}).join('')+'</table>':'<span class="muted">Aucun instantané.</span>';
+}
+$('lfSave').addEventListener('click',function(){
+  var sl=parseFloat($('lfSleep').value.replace(',','.')),mv=parseInt($('lfMove').value,10);
+  if(isNaN(sl)||sl<0||sl>16){$('lfMsg').textContent='Indique les heures de sommeil.';return;}
+  S.life[today()]={sleep:sl,move:isNaN(mv)?0:mv,screen:$('lfScreen').checked};
+  var ks=Object.keys(S.life).sort();while(ks.length>90){delete S.life[ks.shift()];}
+  save();$('lfMsg').textContent='Enregistré.';renderExtra();
+});
+$('snBtn').addEventListener('click',function(){
+  S.snap.push({d:bday(),span:S.span,sprint:S.sprint,stroop:S.stroop,rt:S.rt,recall:S.recall});save();renderExtra();
+});
+
+/* Gateway : séance sans audio */
+var GW=[[2,'Affirmation : je suis plus que mon corps physique. Je désire apprendre et comprendre. Respire lentement.'],[3,'Détente : relâche le front, la mâchoire, les épaules, le ventre, les jambes.'],[3,'Ballon d’énergie : imagine une sphère de lumière autour de toi, que ta respiration renforce.'],[5,'Pose ta question, une seule, puis laisse venir, sans forcer.'],[2,'Reviens : respire normalement, bouge les doigts, ouvre les yeux, note ce qui est venu.']],gwT=null,gwEnd=0,gwTot=0;
+function gwStop(done){
+  clearInterval(gwT);gwT=null;$('gwGo').hidden=false;$('gwStop').hidden=true;$('gwClock').textContent='15:00';
+  if(done){bell();$('gwStep').textContent='Terminé';$('gwMsg').textContent='Note ta question et ce qui est venu dans le bloc ci-dessous, même si c’est rien.';blog('Gateway','15 min');}
+  else{$('gwStep').textContent='Prêt';}
+}
+$('gwGo').addEventListener('click',function(){
+  ac();gwTot=15*60000;gwEnd=Date.now()+gwTot;$('gwGo').hidden=true;$('gwStop').hidden=false;$('gwMsg').textContent='';bell();
+  var last=-1;
+  gwT=setInterval(function(){
+    var l=Math.max(0,gwEnd-Date.now()),el=(gwTot-l)/60000,acc=0,i=0;
+    while(i<GW.length-1&&el>=acc+GW[i][0]){acc+=GW[i][0];i++;}
+    if(i!==last){last=i;$('gwStep').textContent=GW[i][1];if(i>0)bell();}
+    var s=Math.ceil(l/1000);$('gwClock').textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2);
+    if(l<=0)gwStop(true);
+  },250);
+});
+$('gwStop').addEventListener('click',function(){gwStop(false);});
+$('gwSave').addEventListener('click',function(){
+  var q=$('gwQ').value.trim(),r=$('gwR').value.trim();
+  if(!q&&!r){$('gwMsg').textContent='Écris au moins une ligne.';return;}
+  blog('Gateway : '+(q.slice(0,40)||'sans question'),(r.slice(0,50)||'rien noté'));$('gwQ').value='';$('gwR').value='';$('gwMsg').textContent='Enregistré.';
+});
+
+/* audio perso + sons binauraux */
+var gwUrl=null;
+$('gwFile').addEventListener('change',function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  try{if(gwUrl)URL.revokeObjectURL(gwUrl);gwUrl=URL.createObjectURL(f);$('gwAudio').src=gwUrl;$('gwAudio').hidden=false;}catch(e){}
+});
+var bb=null;
+function bbStop(){
+  if(!bb)return;
+  try{var t=ctx.currentTime;bb.g.gain.cancelScheduledValues(t);bb.g.gain.setValueAtTime(bb.g.gain.value,t);bb.g.gain.linearRampToValueAtTime(0.0001,t+1);bb.l.stop(t+1.1);bb.r.stop(t+1.1);}catch(e){}
+  clearTimeout(bb.to);bb=null;$('bbGo').hidden=false;$('bbStop').hidden=true;$('bbMsg').textContent='';
+}
+$('bbGo').addEventListener('click',function(){
+  ac();if(!ctx){$('bbMsg').textContent='Audio indisponible ici.';return;}
+  try{
+    var beat=parseFloat($('bbPre').value),base=200,t=ctx.currentTime;
+    var l=ctx.createOscillator(),r=ctx.createOscillator(),g=ctx.createGain(),m=ctx.createChannelMerger(2);
+    l.frequency.value=base;r.frequency.value=base+beat;l.type=r.type='sine';
+    l.connect(m,0,0);r.connect(m,0,1);m.connect(g);g.connect(ctx.destination);
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(parseInt($('bbVol').value,10)/100,t+3);
+    l.start();r.start();
+    bb={l:l,r:r,g:g,to:setTimeout(bbStop,20*60000)};
+    $('bbGo').hidden=true;$('bbStop').hidden=false;$('bbMsg').textContent='En cours (20 min maximum).';
+  }catch(e){$('bbMsg').textContent='Impossible de lancer le son.';}
+});
+$('bbVol').addEventListener('input',function(){if(bb){try{bb.g.gain.value=parseInt(this.value,10)/100;}catch(e){}}});
+$('bbStop').addEventListener('click',bbStop);
+
+/* comprendre puis retenir */
+$('cpGo').addEventListener('click',function(){
+  var t=$('cpTitle').value.trim(),e=$('cpExp').value.trim(),w=$('cpWhy').value.trim(),x=$('cpEx').value.trim(),g=$('cpGap').value.trim(),n=0;
+  if(!t||(!e&&!w&&!x)){$('cpMsg').textContent='Indique le sujet et au moins une réponse.';return;}
+  var add=function(q,a){if(a){S.cards.push({q:q,a:a,box:0,due:Date.now()});n++;}};
+  add('Explique avec tes mots : '+t,e);add('Pourquoi ? '+t,w);add('Donne un exemple concret : '+t,x);
+  save();
+  ['cpTitle','cpExp','cpWhy','cpEx','cpGap'].forEach(function(id){$(id).value='';});
+  $('cpMsg').textContent=n+' carte'+(n>1?'s':'')+' créée'+(n>1?'s':'')+'.'+((e&&w&&x)?'':' Il manque des champs : compréhension à compléter.');
+  blog('Compréhension : '+t.slice(0,30),g?'à revoir : '+g.slice(0,40):(e&&w&&x?'complète':'partielle'));
+  renderCards();
+});
+
+/* cartes de révision espacée */
+var INT=[1,3,7,14,30,60],cdShown=false;
+function renderCards(){
+  var now=Date.now(),due=S.cards.filter(function(c){return c.due<=now;}).sort(function(a,b){return a.due-b.due;}),h='',c=null;
+  if(!S.cards.length){h='<p class="muted" style="margin:0">Aucune carte. Ajoute ce que tu apprends : une question et sa réponse.</p>';}
+  else if(!due.length){h='<p class="muted" style="margin:0">Rien à réviser maintenant. '+S.cards.length+' carte'+(S.cards.length>1?'s':'')+' au total. Reviens plus tard.</p>';}
+  else{
+    c=due[0];
+    h='<p class="muted" style="margin:0">'+due.length+' carte'+(due.length>1?'s':'')+' à réviser</p><div class="qline" style="font-size:22px;min-height:0;margin:10px 0">'+esc(c.q)+'</div>';
+    if(cdShown){h+='<p style="text-align:center;font-size:18px;margin:0 0 12px">'+esc(c.a)+'</p><div class="row" style="justify-content:center"><button class="btn" id="cdYes" type="button">Je savais</button><button class="btn ghost" id="cdNo" type="button">Je ne savais pas</button><button class="btn ghost" id="cdDel" type="button">Supprimer</button></div>';}
+    else{h+='<div class="row" style="justify-content:center"><button class="btn" id="cdShow" type="button">Voir la réponse</button></div>';}
+  }
+  $('cdDue').innerHTML=h;
+  if(!c)return;
+  if($('cdShow'))$('cdShow').addEventListener('click',function(){cdShown=true;renderCards();});
+  if($('cdYes'))$('cdYes').addEventListener('click',function(){c.box=Math.min(5,(c.box||0)+1);c.due=Date.now()+INT[c.box]*86400000;cdShown=false;save();renderCards();});
+  if($('cdNo'))$('cdNo').addEventListener('click',function(){c.box=0;c.due=Date.now()+5*60000;cdShown=false;save();renderCards();});
+  if($('cdDel'))$('cdDel').addEventListener('click',function(){S.cards=S.cards.filter(function(x){return x!==c;});cdShown=false;save();renderCards();});
+}
+$('cdAdd').addEventListener('click',function(){
+  var q=$('cdQ').value.trim(),a=$('cdA').value.trim();
+  if(!q||!a){$('cdMsg').textContent='Écris la question et la réponse.';return;}
+  S.cards.push({q:q,a:a,box:0,due:Date.now()});$('cdQ').value='';$('cdA').value='';$('cdMsg').textContent='Carte ajoutée.';save();renderCards();
+});
+
+/* sauvegarde */
+$('bkCopy').addEventListener('click',function(){
+  try{navigator.clipboard.writeText(JSON.stringify(S)).then(function(){$('bkMsg').textContent='Sauvegarde copiée.';},function(){$('bkMsg').textContent='Copie refusée par le navigateur.';});}catch(e){$('bkMsg').textContent='Copie impossible ici.';}
+});
+$('bkRestore').addEventListener('click',function(){
+  try{
+    var o=JSON.parse($('bkText').value);
+    if(!o||!Array.isArray(o.log))throw new Error('x');
+    S=Object.assign(DEF(),o);save();render();renderCards();$('bkMsg').textContent='Sauvegarde restaurée.';$('bkText').value='';
+  }catch(e){$('bkMsg').textContent='Sauvegarde illisible. Colle le texte complet.';}
+});
+
+render();renderCards();
+})();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
+</body>
+</html>
