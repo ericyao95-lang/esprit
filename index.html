@@ -91,6 +91,7 @@ label{display:block;font-weight:600;margin:12px 0 6px}
   <div class="stat"><b id="stSprint">-</b><span>meilleur sprint</span></div>
   <div class="stat"><b id="stFocus">0</b><span>min de concentration</span></div>
 </div>
+<div class="row" style="justify-content:center;margin-bottom:14px"><button class="btn ghost" id="czReset" type="button">Remettre les compteurs à zéro</button><button class="btn ghost" id="czBack" type="button" hidden>Restaurer les compteurs</button><span class="muted" id="czMsg" role="status" style="width:100%;text-align:center;font-size:14px"></span></div>
 
 <div class="card">
   <h2>Routine du matin</h2>
@@ -290,7 +291,7 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 <script>
 (function(){
 var KEY='esprit-v1';
-var DEF=function(){return {start:0,span:0,sprint:0,focusMin:0,log:[],cards:[],stroop:0,rt:0,recall:0,life:{},snap:[],eve:null,mat:null};};
+var DEF=function(){return {start:0,span:0,sprint:0,focusMin:0,log:[],cards:[],stroop:0,rt:0,recall:0,life:{},snap:[],eve:null,mat:null,bak:null};};
 var S=DEF();
 try{var raw=localStorage.getItem(KEY);if(raw){S=Object.assign(DEF(),JSON.parse(raw));}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -339,6 +340,7 @@ function render(){
   $('fcHint').textContent='Bloc de '+FM[w]+' minutes sur une seule tâche. Touche « Distraction » chaque fois que ton attention part.';
   if(!fT)$('fcClock').textContent=('0'+FM[w]).slice(-2)+':00';
   $('stSpan').textContent=S.span||'-';$('stSprint').textContent=S.sprint||'-';$('stFocus').textContent=S.focusMin;
+  $('czBack').hidden=!S.bak;
   var L=S.log.slice(-8).reverse();
   $('brScores').innerHTML=L.length?L.map(function(l){return '<div class="logline"><span>'+new Date(l.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+esc(l.k)+'</span><span>'+esc(l.v)+'</span></div>';}).join(''):'<p class="muted" style="margin:0">Aucun résultat pour l’instant. Lance un exercice.</p>';
   if([1,30,60,90].indexOf(d)>-1){$('brWeek').insertAdjacentHTML('beforeend','<p style="margin-top:12px"><span class="chip a">Jour de mesure</span>Fais aujourd’hui le Stroop, le temps de réaction, le rappel de 10 mots, l’empan et le sprint, puis enregistre un instantané.</p>');}
@@ -696,6 +698,28 @@ $('mtSteps').addEventListener('click',function(e){
 $('mtSteps').addEventListener('change',function(e){
   var id=e.target.getAttribute('data-s'),m=mt();
   m.done=m.done.filter(function(x){return x!==id;});if(e.target.checked)m.done.push(id);save();
+});
+
+/* compteurs : remise à zéro et restauration */
+var czArm=null;
+function czMerge(a,b){
+  a=a||{};
+  var high=function(k){return Math.max(a[k]||0,b[k]||0);};
+  var low=function(k){return a[k]&&b[k]?Math.min(a[k],b[k]):(a[k]||b[k]||0);};
+  return {span:high('span'),sprint:high('sprint'),recall:high('recall'),stroop:low('stroop'),rt:low('rt'),focusMin:(a.focusMin||0)+(b.focusMin||0)};
+}
+function czDisarm(){clearTimeout(czArm);czArm=null;$('czReset').textContent='Remettre les compteurs à zéro';}
+$('czReset').addEventListener('click',function(){
+  if(!(S.span||S.sprint||S.recall||S.stroop||S.rt||S.focusMin)){$('czMsg').textContent='Les compteurs sont déjà à zéro.';return;}
+  if(!czArm){$('czReset').textContent='Confirmer la remise à zéro';czArm=setTimeout(czDisarm,5000);return;}
+  czDisarm();S.bak=czMerge(S.bak,S);
+  S.span=S.sprint=S.recall=S.stroop=S.rt=S.focusMin=0;save();render();
+  $('czMsg').textContent='Compteurs à zéro. Tes cartes et ton historique sont conservés.';
+});
+$('czBack').addEventListener('click',function(){
+  if(!S.bak)return;
+  czDisarm();Object.assign(S,czMerge(S.bak,S));S.bak=null;save();render();
+  $('czMsg').textContent='Compteurs restaurés.';
 });
 
 /* sauvegarde */
