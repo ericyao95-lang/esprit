@@ -212,6 +212,7 @@ details.ev[open]{padding-bottom:12px}
 .lesson .f{background:var(--soft);border-radius:10px;padding:10px 12px;font-weight:600;overflow-wrap:anywhere}
 #lsPeek{display:block;margin:6px 0}
 #lsHide.arm{background:var(--amber-bg);color:var(--amber)}
+#rzBtn.arm,#rzUndo.arm{color:var(--amber);border-color:var(--amber)}
 </style>
 </head>
 <body>
@@ -496,6 +497,13 @@ details.ev[open]{padding-bottom:12px}
     <button class="btn ghost wide" id="bkRestore" type="button">Restaurer</button>
   </details>
 </div>
+<div class="card">
+  <h2>Recommencer à zéro</h2>
+  <p class="muted" style="margin:0 0 4px">Efface tes cartes, résultats, records, instantanés, notes d’hygiène et leçons cochées, et revient au jour 1. Ton thème est gardé.</p>
+  <button class="btn ghost wide" id="rzBtn" type="button">Réinitialiser l’appli</button>
+  <button class="btn ghost wide" id="rzUndo" type="button" hidden>Annuler la réinitialisation</button>
+  <p class="muted small" id="rzMsg" role="status"></p>
+</div>
 <details class="fold">
   <summary><span class="t">Ce que fait ce programme</span></summary>
   <p style="margin:0 0 8px">Mémoire, concentration, rapidité de raisonnement : 90 jours de pratique.</p>
@@ -578,7 +586,7 @@ function render(){
   var d=bday(),w=bweek(),x=BR[w];
   $('dayCap').textContent='Jour '+d+' sur 90';$('dayBar').style.width=(d/90*100)+'%';
   $('wkTitle').textContent='Semaine '+(w+1)+' sur 12';$('wkSub').textContent=x[0];
-  $('brWeek').innerHTML='<p class="muted">Programme complet, environ 60 minutes : une partie le matin, le reste plus tard.</p><p><span class="chip">Concentration</span>'+x[1]+'</p><p><span class="chip">Mémoire</span>'+x[2]+'</p><p><span class="chip">Raisonnement</span>'+x[3]+'</p><p><span class="chip a">Compréhension</span>Lis 20 minutes un texte de ton domaine, puis remplis « Comprendre puis retenir ». Révise tes cartes du jour.</p><div class="row" style="margin-top:12px"><button class="btn ghost" id="brReset" type="button">'+(brArm?'Confirmer le retour à zéro':'Recommencer à zéro')+'</button></div>';
+  $('brWeek').innerHTML='<p class="muted">Programme complet, environ 60 minutes : une partie le matin, le reste plus tard.</p><p><span class="chip">Concentration</span>'+x[1]+'</p><p><span class="chip">Mémoire</span>'+x[2]+'</p><p><span class="chip">Raisonnement</span>'+x[3]+'</p><p><span class="chip a">Compréhension</span>Lis 20 minutes un texte de ton domaine, puis remplis « Comprendre puis retenir ». Révise tes cartes du jour.</p><div class="row" style="margin-top:12px"><button class="btn ghost" id="brReset" type="button">'+(brArm?'Confirmer le retour au jour 1':'Revenir au jour 1')+'</button></div>';
   $('brReset').addEventListener('click',function(){if(!brArm){brArm=true;render();return;}brArm=false;S.start=Date.now();save();render();});
   $('fcHint').textContent='Bloc de '+FM[w]+' minutes sur une seule tâche. Touche « Distraction » chaque fois que ton attention part.';
   if(!fT)$('fcClock').textContent=('0'+FM[w]).slice(-2)+':00';
@@ -1239,6 +1247,35 @@ $('bkRestore').addEventListener('click',function(){
   save();applyTheme();render();renderCards();cpRestore();
   $('bkText').value='';bkReset('Sauvegarde restaurée.',true);
 });
+
+/* réinitialisation complète : deux touchers, et une copie gardée pour annuler */
+var AV=KEY+'-avant',rzArm=null,rzT=null;
+function rzBtns(){
+  clearTimeout(rzT);rzArm=null;
+  var copie=false;try{copie=!!localStorage.getItem(AV);}catch(e){}
+  $('rzBtn').textContent='Réinitialiser l’appli';$('rzBtn').classList.remove('arm');
+  $('rzUndo').textContent='Annuler la réinitialisation';$('rzUndo').classList.remove('arm');$('rzUndo').hidden=!copie;
+  $('rzMsg').textContent='';
+}
+function rzConfirm(btn,texte,note){
+  if(rzArm&&rzArm.btn===btn)return Date.now()-rzArm.t>=500;
+  rzBtns();rzArm={btn:btn,t:Date.now()};btn.textContent=texte;btn.classList.add('arm');$('rzMsg').textContent=note;
+  rzT=setTimeout(rzBtns,5000);return false;
+}
+$('rzBtn').addEventListener('click',function(){
+  var vide=!S.cards.length&&!S.log.length&&!S.snap.length&&!Object.keys(S.life).length&&!S.span&&!S.sprint&&!S.recall&&!S.stroop&&!S.rt&&!S.focusMin&&!S.eve&&!S.draft&&!S.pk&&!(S.ls&&(S.ls.on||Object.keys(S.ls.done).length))&&!(S.mat&&S.mat.done.length)&&bday()===1;
+  if(vide){$('rzMsg').textContent='Tout est déjà à zéro.';return;}
+  if(!rzConfirm(this,'Confirmer : tout effacer','Touche encore une fois pour effacer.'))return;
+  try{localStorage.setItem(AV,JSON.stringify(S));}catch(e){$('rzMsg').textContent='Impossible de garder une copie : rien n’a été effacé.';return;}
+  var theme=S.theme;S=DEF();S.theme=theme;S.start=Date.now();save();location.reload();
+});
+$('rzUndo').addEventListener('click',function(){
+  if(!rzConfirm(this,'Confirmer l’annulation','Ce que tu as fait depuis la réinitialisation sera remplacé.'))return;
+  try{var o=localStorage.getItem(AV);S=Object.assign(DEF(),JSON.parse(o));localStorage.setItem(KEY,JSON.stringify(S));localStorage.removeItem(AV);}
+  catch(e){$('rzMsg').textContent='Annulation impossible.';return;}
+  location.reload();
+});
+rzBtns();
 
 render();renderCards();
 })();
