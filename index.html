@@ -213,6 +213,11 @@ details.ev[open]{padding-bottom:12px}
 #lsPeek{display:block;margin:6px 0}
 #lsHide.arm{background:var(--amber-bg);color:var(--amber)}
 #rzBtn.arm,#rzUndo.arm{color:var(--amber);border-color:var(--amber)}
+/* toutes mes cartes */
+#allQ{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+#allList .t small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--muted)}
+#allList .ev p{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
+#allList .t{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -378,6 +383,14 @@ details.ev[open]{padding-bottom:12px}
 <div class="card" id="cdCard">
   <div id="cdDue"></div>
 </div>
+<details class="fold" id="allFold">
+  <summary><span class="t">Toutes mes cartes<small id="allCount"></small></span></summary>
+  <div>
+    <input type="search" id="allQ" placeholder="Chercher une carte" aria-label="Chercher une carte" autocomplete="off">
+    <p class="muted small">Relire ici ne change pas les dates de révision.</p>
+    <div id="allList"></div>
+  </div>
+</details>
 <div class="card">
   <h2>Cartes prêtes</h2>
   <p class="muted" style="margin:0 0 4px">Finance, data et PMP : 3 nouvelles cartes par jour.</p>
@@ -863,6 +876,36 @@ $('pkAdd').addEventListener('click',function(){
 });
 document.addEventListener('visibilitychange',function(){if(!document.hidden)renderPack();});
 
+/* toutes mes cartes : lecture seule, les dates de révision ne changent pas */
+function quand(due){
+  var now=Date.now();
+  if(due<=now)return 'À réviser maintenant';
+  if(due-now<3600000)return 'Revient dans quelques minutes';
+  return 'Revient le '+new Date(due).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+}
+function plat(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function renderAll(){
+  var n=S.cards.length;
+  $('allCount').textContent=n?n+' carte'+(n>1?'s':''):'Aucune carte pour l’instant';
+  if(!$('allFold').open)return;
+  var q=plat($('allQ').value.trim()),ouvertes={};
+  Array.prototype.forEach.call($('allList').querySelectorAll('details[open]'),function(d){ouvertes[d.getAttribute('data-q')]=1;});
+  var h=S.cards.slice().reverse().filter(function(c){return !q||plat(c.q+' '+c.a).indexOf(q)>-1;}).map(function(c){
+    return '<details class="ev" data-q="'+esc(c.q)+'"'+(ouvertes[c.q]?' open':'')+'><summary><span class="t">'+esc(c.q)+'<small>'+quand(c.due)+'</small></span></summary><p>'+esc(c.a)+'</p></details>';
+  }).join('');
+  $('allList').innerHTML=h||'<p class="muted" style="margin:8px 0 0">'+(n?'Aucune carte ne correspond.':'Ajoute une carte pour la retrouver ici.')+'</p>';
+}
+$('allFold').addEventListener('toggle',renderAll);
+$('allQ').addEventListener('input',renderAll);
+/* une carte dont l'heure arrive réapparaît sans relancer l'appli */
+var cdN=-1;
+function cardsRefresh(){
+  var now=Date.now(),n=S.cards.filter(function(c){return c.due<=now;}).length;
+  if(n!==cdN){renderCards();if($('allFold').open)renderAll();}
+}
+setInterval(cardsRefresh,3000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)cardsRefresh();});
+
 var INT=[1,3,7,14,30,60],cdShown=false;
 var TRASH='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 function renderCards(){
@@ -877,7 +920,9 @@ function renderCards(){
   }
   $('memDue').textContent=due.length?' · '+due.length:'';
   $('cdDue').innerHTML=h;
+  cdN=due.length;
   renderPack();
+  renderAll();
   if(!c)return;
   if($('cdShow'))$('cdShow').addEventListener('click',function(){cdShown=true;renderCards();});
   if($('cdYes'))$('cdYes').addEventListener('click',function(){c.box=Math.min(5,(c.box||0)+1);c.due=Date.now()+INT[c.box]*86400000;cdShown=false;save();renderCards();});
