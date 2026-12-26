@@ -181,6 +181,23 @@ label.line input[type=checkbox]:checked::after{left:23px}
 label.line input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
 .trio b{display:block;font-family:var(--display);font-size:22px;color:var(--ink)}
+/* refonte : Réglages */
+details.flat{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:14px 0 -8px}
+details.flat>summary,details.ev>summary{display:flex;align-items:center;gap:12px;list-style:none;min-height:52px}
+details.flat>summary::-webkit-details-marker,details.ev>summary::-webkit-details-marker{display:none}
+details.flat>summary::after,details.ev>summary::after{content:"›";margin-left:auto;font-size:20px;color:var(--muted);line-height:1}
+details.flat[open]>summary::after,details.ev[open]>summary::after{transform:rotate(90deg)}
+details.flat textarea{width:100%}
+details.flat>.btn{margin-bottom:12px}
+details.ev{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:0}
+details.ev>summary{padding:10px 0}
+details.ev .t{flex:1}
+details.ev .t b{display:block;margin-bottom:4px}
+details.ev[open]{padding-bottom:12px}
+#bkRestore{scroll-margin-bottom:96px}
+#bkRestore.arm{color:var(--amber);border-color:var(--amber)}
+#bkInfo{color:var(--amber)}
+#bkInfo.ok{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -429,35 +446,44 @@ label.line input:focus-visible{outline:3px solid var(--accent);outline-offset:2p
 </div>
 </section>
 <section data-view="set" hidden>
-<div class="card"><h2>Apparence</h2><button class="btn ghost" id="themeBtn" type="button">Changer de thème</button></div>
 <div class="card">
-  <h2>Ce que fait ce programme</h2>
-  <p style="margin:0 0 8px">Mémoire, concentration, rapidité de raisonnement : 90 jours de pratique.</p>
-  <p class="muted" style="margin:0">Ces exercices améliorent ce qu'ils entraînent : ta mémoire de chiffres, ton calcul, ta tenue d'attention. Les études ne montrent pas qu'ils élèvent le QI général. Ce qui aide le plus la pensée : sommeil suffisant, activité physique, pratique difficile, répétition espacée.</p>
-</div>
-<div class="card">
-  <h2>Ce que dit la recherche</h2>
-  <p class="muted" style="margin:0 0 6px">Le niveau de preuve est indiqué pour chaque méthode. Vérifie les références avant de les citer dans un travail académique.</p>
-  <div class="ev"><b>Se tester (récupération active)</b> <span class="chip">Preuve solide</span><p>Se forcer à retrouver une information fait mieux retenir que la relire.</p><p class="ref">Roediger et Karpicke, 2006, Psychological Science.</p></div>
-  <div class="ev"><b>Espacer les révisions</b> <span class="chip">Preuve solide</span><p>Répartir les révisions dans le temps donne une meilleure rétention que tout concentrer d'un coup.</p><p class="ref">Cepeda et coll., 2006, Psychological Bulletin.</p></div>
-  <div class="ev"><b>Dormir assez</b> <span class="chip">Preuve solide</span><p>Le sommeil joue un rôle dans la consolidation des souvenirs.</p><p class="ref">Diekelmann et Born, 2010, Nature Reviews Neuroscience.</p></div>
-  <div class="ev"><b>La pratique délibérée</b> <span class="chip a">Preuve modérée</span><p>Travailler un peu au-dessus de son niveau, avec un retour d'information, fait progresser. Son poids exact varie beaucoup selon les domaines.</p><p class="ref">Ericsson, Krampe et Tesch-Römer, 1993, Psychological Review. Macnamara, Hambrick et Oswald, 2014, Psychological Science.</p></div>
-  <div class="ev"><b>L'activité physique</b> <span class="chip a">Preuve modérée</span><p>Elle est associée à une meilleure santé cognitive. Une étude marquante portait surtout sur des adultes plus âgés.</p><p class="ref">Erickson et coll., 2011, PNAS.</p></div>
-  <div class="ev"><b>Les jeux d'entraînement cérébral</b> <span class="chip w">Preuve faible</span><p>On progresse sur l'exercice entraîné. Le transfert vers l'intelligence générale reste peu démontré.</p><p class="ref">Melby-Lervåg et Hulme, 2013, Developmental Psychology. Simons et coll., 2016, Psychological Science in the Public Interest.</p></div>
-  <div class="ev"><b>Sons binauraux (Hemi-Sync, Gateway)</b> <span class="chip w">Preuve mitigée</span><p>Une méta-analyse de 22 études trouve un effet moyen (g = 0,45) sur la mémoire, l'attention et l'anxiété, qui dépend de la fréquence et de la durée d'écoute. Une méta-analyse de 2023 sur la mémoire et l'attention conclut à des résultats mêlés. Une étude sur des sons à 40 Hz ne trouve aucun effet sur l'attention. Les affirmations du Monroe Institute (« scientifiquement prouvé », états élargis de conscience) viennent de ses propres documents : je ne les ai pas vues confirmées par des études indépendantes.</p><p class="ref">Psychological Research, 2019, 83(2), 357-372. Psychological Research, 2023, 87(4), 951-963. Leistiko et coll., 2023, PMC10157589.</p></div>
-  <div class="ev"><b>Comprendre en profondeur (auto-explication, questions « pourquoi »)</b> <span class="chip a">Preuve modérée</span><p>Une grande revue de techniques d'apprentissage classe le test de soi et la révision espacée comme très utiles, et l'auto-explication et les questions « pourquoi » comme modérément utiles. C'est pour cela que l'exercice « Comprendre puis retenir » combine les deux.</p><p class="ref">Dunlosky et coll., 2013, Psychological Science in the Public Interest.</p></div>
-  <div class="ev"><b>Le test de Stroop</b> <span class="chip">Outil de mesure classique</span><p>Il mesure la capacité à inhiber une réponse automatique, une composante du contrôle de l'attention. Ici, il sert à suivre ta progression, pas à poser un diagnostic.</p><p class="ref">Stroop, 1935, Journal of Experimental Psychology.</p></div>
-  <div class="ev"><b>La méthode des lieux</b> <span class="chip a">Preuve modérée</span><p>Associer des éléments à un parcours de lieux connus aide à retenir des listes. Les gains portent sur la tâche entraînée.</p></div>
-  <div class="ev"><b>Ce que le programme peut et ne peut pas faire</b><p>Je ne promets pas un « super cerveau » : je te donne les leviers les mieux étayés, et une façon de mesurer si ça marche pour toi.</p></div>
-  <div class="ev"><b>Mesurer ta propre progression</b><p>Aux jours 1, 30, 60 et 90, fais trois essais d'empan et trois sprints, à la même heure et reposé, puis note le meilleur de chaque. Ta courbe est plus fiable que ton impression.</p></div>
+  <h2>Apparence</h2>
+  <div class="seg" id="themeSeg" role="group" aria-label="Thème"><button type="button" data-t="" aria-pressed="true">Automatique</button><button type="button" data-t="light" aria-pressed="false">Clair</button><button type="button" data-t="dark" aria-pressed="false">Sombre</button></div>
 </div>
 <div class="card">
   <h2>Sauvegarde</h2>
   <p class="muted" style="margin:0 0 8px">Tes données restent dans ce navigateur, sur cet appareil. Copie la sauvegarde pour la garder ailleurs, puis recolle-la ici pour restaurer.</p>
-  <div class="row"><button class="btn ghost" id="bkCopy" type="button">Copier la sauvegarde</button><button class="btn ghost" id="bkRestore" type="button">Restaurer</button><span class="muted" id="bkMsg" role="status"></span></div>
-  <label for="bkText">Coller une sauvegarde</label>
-  <textarea id="bkText" rows="3" placeholder="Colle ici le texte de ta sauvegarde"></textarea>
+  <button class="btn wide" id="bkCopy" type="button">Copier la sauvegarde</button>
+  <p class="muted small" id="bkMsg" role="status"></p>
+  <details class="flat">
+    <summary>Restaurer une sauvegarde</summary>
+    <label for="bkText">Coller une sauvegarde</label>
+    <textarea id="bkText" rows="3" placeholder="Colle ici le texte de ta sauvegarde"></textarea>
+    <p class="small" id="bkInfo" role="status"></p>
+    <button class="btn ghost wide" id="bkRestore" type="button">Restaurer</button>
+  </details>
 </div>
+<details class="fold">
+  <summary><span class="t">Ce que fait ce programme</span></summary>
+  <p style="margin:0 0 8px">Mémoire, concentration, rapidité de raisonnement : 90 jours de pratique.</p>
+  <p class="muted" style="margin:0">Ces exercices améliorent ce qu'ils entraînent : ta mémoire de chiffres, ton calcul, ta tenue d'attention. Les études ne montrent pas qu'ils élèvent le QI général. Ce qui aide le plus la pensée : sommeil suffisant, activité physique, pratique difficile, répétition espacée.</p>
+</details>
+<details class="fold">
+  <summary><span class="t">Ce que dit la recherche</span></summary>
+  <p class="muted" style="margin:0 0 6px">Le niveau de preuve est indiqué pour chaque méthode. Vérifie les références avant de les citer dans un travail académique.</p>
+  <details class="ev"><summary><span class="t"><b>Se tester (récupération active)</b><span class="chip">Preuve solide</span></span></summary><p>Se forcer à retrouver une information fait mieux retenir que la relire.</p><p class="ref">Roediger et Karpicke, 2006, Psychological Science.</p></details>
+  <details class="ev"><summary><span class="t"><b>Espacer les révisions</b><span class="chip">Preuve solide</span></span></summary><p>Répartir les révisions dans le temps donne une meilleure rétention que tout concentrer d'un coup.</p><p class="ref">Cepeda et coll., 2006, Psychological Bulletin.</p></details>
+  <details class="ev"><summary><span class="t"><b>Dormir assez</b><span class="chip">Preuve solide</span></span></summary><p>Le sommeil joue un rôle dans la consolidation des souvenirs.</p><p class="ref">Diekelmann et Born, 2010, Nature Reviews Neuroscience.</p></details>
+  <details class="ev"><summary><span class="t"><b>La pratique délibérée</b><span class="chip a">Preuve modérée</span></span></summary><p>Travailler un peu au-dessus de son niveau, avec un retour d'information, fait progresser. Son poids exact varie beaucoup selon les domaines.</p><p class="ref">Ericsson, Krampe et Tesch-Römer, 1993, Psychological Review. Macnamara, Hambrick et Oswald, 2014, Psychological Science.</p></details>
+  <details class="ev"><summary><span class="t"><b>L'activité physique</b><span class="chip a">Preuve modérée</span></span></summary><p>Elle est associée à une meilleure santé cognitive. Une étude marquante portait surtout sur des adultes plus âgés.</p><p class="ref">Erickson et coll., 2011, PNAS.</p></details>
+  <details class="ev"><summary><span class="t"><b>Les jeux d'entraînement cérébral</b><span class="chip w">Preuve faible</span></span></summary><p>On progresse sur l'exercice entraîné. Le transfert vers l'intelligence générale reste peu démontré.</p><p class="ref">Melby-Lervåg et Hulme, 2013, Developmental Psychology. Simons et coll., 2016, Psychological Science in the Public Interest.</p></details>
+  <details class="ev"><summary><span class="t"><b>Sons binauraux (Hemi-Sync, Gateway)</b><span class="chip w">Preuve mitigée</span></span></summary><p>Une méta-analyse de 22 études trouve un effet moyen (g = 0,45) sur la mémoire, l'attention et l'anxiété, qui dépend de la fréquence et de la durée d'écoute. Une méta-analyse de 2023 sur la mémoire et l'attention conclut à des résultats mêlés. Une étude sur des sons à 40 Hz ne trouve aucun effet sur l'attention. Les affirmations du Monroe Institute (« scientifiquement prouvé », états élargis de conscience) viennent de ses propres documents : je ne les ai pas vues confirmées par des études indépendantes.</p><p class="ref">Psychological Research, 2019, 83(2), 357-372. Psychological Research, 2023, 87(4), 951-963. Leistiko et coll., 2023, PMC10157589.</p></details>
+  <details class="ev"><summary><span class="t"><b>Comprendre en profondeur (auto-explication, questions « pourquoi »)</b><span class="chip a">Preuve modérée</span></span></summary><p>Une grande revue de techniques d'apprentissage classe le test de soi et la révision espacée comme très utiles, et l'auto-explication et les questions « pourquoi » comme modérément utiles. C'est pour cela que l'exercice « Comprendre puis retenir » combine les deux.</p><p class="ref">Dunlosky et coll., 2013, Psychological Science in the Public Interest.</p></details>
+  <details class="ev"><summary><span class="t"><b>Le test de Stroop</b><span class="chip">Outil de mesure classique</span></span></summary><p>Il mesure la capacité à inhiber une réponse automatique, une composante du contrôle de l'attention. Ici, il sert à suivre ta progression, pas à poser un diagnostic.</p><p class="ref">Stroop, 1935, Journal of Experimental Psychology.</p></details>
+  <details class="ev"><summary><span class="t"><b>La méthode des lieux</b><span class="chip a">Preuve modérée</span></span></summary><p>Associer des éléments à un parcours de lieux connus aide à retenir des listes. Les gains portent sur la tâche entraînée.</p></details>
+  <div class="ev"><b>Ce que le programme peut et ne peut pas faire</b><p>Je ne promets pas un « super cerveau » : je te donne les leviers les mieux étayés, et une façon de mesurer si ça marche pour toi.</p></div>
+  <div class="ev"><b>Mesurer ta propre progression</b><p>Aux jours 1, 30, 60 et 90, fais trois essais d'empan et trois sprints, à la même heure et reposé, puis note le meilleur de chaque. Ta courbe est plus fiable que ton impression.</p></div>
+</details>
 </section>
 </div>
 <div class="row mtbar" id="mtBar" hidden ><span>Départ dans <b id="mtLeft" style="font-variant-numeric:tabular-nums"></b></span><button class="btn ghost" id="mtBack" type="button">Ma routine</button></div>
@@ -466,17 +492,24 @@ label.line input:focus-visible{outline:3px solid var(--accent);outline-offset:2p
 <script>
 (function(){
 var KEY='esprit-v1';
-var DEF=function(){return {start:0,span:0,sprint:0,focusMin:0,log:[],cards:[],stroop:0,rt:0,recall:0,life:{},snap:[],eve:null,mat:null,bak:null,draft:null};};
+var DEF=function(){return {start:0,span:0,sprint:0,focusMin:0,log:[],cards:[],stroop:0,rt:0,recall:0,life:{},snap:[],eve:null,mat:null,bak:null,draft:null,theme:''};};
 var S=DEF();
 try{var raw=localStorage.getItem(KEY);if(raw){S=Object.assign(DEF(),JSON.parse(raw));}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-$('themeBtn').addEventListener('click',function(){
-  var r=document.documentElement,cur=r.getAttribute('data-theme');
-  if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
-  r.setAttribute('data-theme',cur==='dark'?'light':'dark');
-});
+/* thème : automatique, clair ou sombre, mémorisé avec les données */
+function applyTheme(){
+  var t=S.theme==='light'||S.theme==='dark'?S.theme:'',r=document.documentElement;
+  if(t)r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');
+  Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'),function(m){
+    var own=(m.getAttribute('media')||'').indexOf('dark')>-1?'dark':'light';
+    m.setAttribute('content',(t||own)==='dark'?'#0c1220':'#e9edf3');
+  });
+  Array.prototype.forEach.call($('themeSeg').children,function(x){x.setAttribute('aria-pressed',x.getAttribute('data-t')===t);});
+}
+$('themeSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.theme=b.getAttribute('data-t');save();applyTheme();});
+applyTheme();
 
 var BR=[
  ['Installer les habitudes','20 minutes sur une seule tâche, téléphone hors de portée.','Après chaque lecture, ferme le livre et écris cinq lignes de mémoire.','Un sprint de calcul mental par jour.'],
@@ -1057,12 +1090,28 @@ $('brMore').addEventListener('click',function(){$('brScores').classList.toggle('
 $('bkCopy').addEventListener('click',function(){
   try{navigator.clipboard.writeText(JSON.stringify(S)).then(function(){$('bkMsg').textContent='Sauvegarde copiée.';},function(){$('bkMsg').textContent='Copie refusée par le navigateur.';});}catch(e){$('bkMsg').textContent='Copie impossible ici.';}
 });
+var bkArmed=0;
+function bkReset(msg,ok){
+  bkArmed=0;$('bkRestore').textContent='Restaurer';$('bkRestore').classList.remove('arm');
+  $('bkInfo').textContent=msg||'';$('bkInfo').classList.toggle('ok',!!ok);
+}
+$('bkText').addEventListener('input',function(){bkReset();});
 $('bkRestore').addEventListener('click',function(){
-  try{
-    var o=JSON.parse($('bkText').value);
-    if(!o||!Array.isArray(o.log))throw new Error('x');
-    S=Object.assign(DEF(),o);save();render();renderCards();cpRestore();$('bkMsg').textContent='Sauvegarde restaurée.';$('bkText').value='';
-  }catch(e){$('bkMsg').textContent='Sauvegarde illisible. Colle le texte complet.';}
+  var o;
+  try{o=JSON.parse($('bkText').value);if(!o||!Array.isArray(o.log))throw new Error('x');}
+  catch(e){bkReset('Sauvegarde illisible. Colle le texte complet.');return;}
+  if(!bkArmed){
+    var c=Array.isArray(o.cards)?o.cards.length:0,n=o.log.length;
+    bkReset('Cette sauvegarde contient '+c+' carte'+(c>1?'s':'')+' et '+n+' résultat'+(n>1?'s':'')+'. Elle remplacera tes données actuelles.');
+    bkArmed=Date.now();this.textContent='Confirmer la restauration';this.classList.add('arm');
+    this.scrollIntoView({block:'nearest'});
+    return;
+  }
+  if(Date.now()-bkArmed<500)return;
+  var theme=S.theme;
+  S=Object.assign(DEF(),o);if(o.theme===undefined)S.theme=theme;
+  save();applyTheme();render();renderCards();cpRestore();
+  $('bkText').value='';bkReset('Sauvegarde restaurée.',true);
 });
 
 render();renderCards();
