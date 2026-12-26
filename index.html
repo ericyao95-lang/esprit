@@ -154,6 +154,33 @@ header.top h1.exo{font-size:24px}
 .steps5 i.on{background:var(--accent)}
 #cpFields label{font-size:17px}
 #cpFields textarea{min-height:150px}
+/* refonte : onglet Progrès */
+.stats{gap:1px;background:var(--line);border:1px solid var(--edge);border-radius:16px;overflow:hidden;margin-bottom:4px}
+.stat{border:0;border-radius:0;text-align:center;padding:12px 4px}
+.stat b{font-size:22px}
+.stat span{font-size:12px}
+.czrow{justify-content:flex-end;gap:16px;margin-bottom:8px}
+.czrow .link{font-size:13px;min-height:40px;color:var(--muted)}
+.czrow .muted{width:100%;text-align:right;font-size:13px}
+.czrow .muted:empty{display:none}
+#progSeg{background:var(--card);border:1px solid var(--edge);margin:0 0 12px}
+[data-pp] .fold>:not(summary){margin-bottom:16px}
+#brScores:not(.all) .logline:nth-child(n+4){display:none}
+.evo{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.evo:last-child{border-bottom:0}
+.evo b{font-weight:600;color:var(--accent)}
+.evo b.down{color:var(--amber)}
+.evo b.same{color:var(--muted)}
+label.line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;margin:0;border-bottom:1px solid var(--line);font-weight:500}
+label.line small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+label.line input[type=text]{width:84px;flex:none;text-align:center;font-size:17px}
+label.line input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:28px;flex:none;margin:0;border-radius:14px;background:var(--line);position:relative;cursor:pointer}
+label.line input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--card)}
+label.line input[type=checkbox]:checked{background:var(--accent)}
+label.line input[type=checkbox]:checked::after{left:23px}
+label.line input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+.trio b{display:block;font-family:var(--display);font-size:22px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -353,32 +380,53 @@ header.top h1.exo{font-size:24px}
 </section>
 <section data-view="prog" hidden>
 <div class="stats">
-  <div class="stat"><b id="stSpan">-</b><span>meilleur empan</span></div>
-  <div class="stat"><b id="stSprint">-</b><span>meilleur sprint</span></div>
-  <div class="stat"><b id="stFocus">0</b><span>min de concentration</span></div>
+  <div class="stat"><b id="stSpan">-</b><span>Empan</span></div>
+  <div class="stat"><b id="stSprint">-</b><span>Calcul</span></div>
+  <div class="stat"><b id="stRecall">-</b><span>Mots (sur 10)</span></div>
+  <div class="stat"><b id="stStroop">-</b><span>Stroop (ms)</span></div>
+  <div class="stat"><b id="stRt">-</b><span>Réaction (ms)</span></div>
+  <div class="stat"><b id="stFocus">0</b><span>Min. de focus</span></div>
 </div>
-<div class="row" style="justify-content:center;margin-bottom:12px"><button class="btn ghost" id="czReset" type="button">Remettre les compteurs à zéro</button><button class="btn ghost" id="czBack" type="button" hidden>Restaurer les compteurs</button><span class="muted" id="czMsg" role="status" style="width:100%;text-align:center;font-size:14px"></span></div>
+<div class="row czrow"><button class="link" id="czReset" type="button">Remettre les compteurs à zéro</button><button class="link" id="czBack" type="button" hidden>Restaurer les compteurs</button><span class="muted" id="czMsg" role="status"></span></div>
+<div class="seg" id="progSeg" role="group" aria-label="Rubrique"><button type="button" data-p="suivi" aria-pressed="true">Suivi</button><button type="button" data-p="hyg" aria-pressed="false">Hygiène</button><button type="button" data-p="sem" aria-pressed="false">12 semaines</button></div>
+<div data-pp="suivi">
 <div class="card">
-  <h2>Mes résultats</h2>
+  <h2>Évolution</h2>
+  <div id="evoBox"></div>
+  <button class="btn wide" id="snBtn" type="button">Enregistrer mes meilleurs scores</button>
+</div>
+<details class="fold">
+  <summary><span class="t">Tous les instantanés</span></summary>
+  <div id="snTab" style="overflow-x:auto"></div>
+</details>
+<div class="card">
+  <h2>Derniers résultats</h2>
   <div id="brScores"></div>
+  <button class="link" id="brMore" type="button" hidden></button>
 </div>
-<div class="card">
-  <h2>Instantané de progression</h2>
+<details class="fold how">
+  <summary><span class="t">Comment ça marche</span></summary>
   <p class="muted" style="margin:0 0 8px">Aux jours 1, 30, 60 et 90, fais chaque test dans les mêmes conditions (reposé, même heure), puis enregistre tes meilleurs scores. C'est ta preuve mesurée.</p>
-  <div class="row"><button class="btn" id="snBtn" type="button">Enregistrer mes meilleurs scores</button></div>
-  <div id="snTab" style="margin-top:12px;overflow-x:auto"></div>
+</details>
 </div>
+<div data-pp="hyg" hidden>
 <div class="card">
-  <h2>Hygiène de vie : le socle du cerveau</h2>
-  <p class="muted" style="margin:0 0 8px">Le sommeil et le mouvement pèsent plus sur ta performance mentale que n'importe quel exercice. Note ta journée.</p>
-  <label for="lfSleep">Heures de sommeil cette nuit</label><input type="text" id="lfSleep" inputmode="decimal" autocomplete="off" style="font-size:16px">
-  <label for="lfMove">Minutes de mouvement aujourd'hui (marche rapide, sport)</label><input type="text" id="lfMove" inputmode="numeric" autocomplete="off" style="font-size:16px">
-  <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="lfScreen"> Écran coupé au moins 30 minutes avant de dormir</label>
-  <div class="row" style="margin-top:12px"><button class="btn" id="lfSave" type="button">Enregistrer</button><span class="muted" id="lfMsg" role="status"></span></div>
-  <p id="lfSum" style="margin:12px 0 0"></p>
+  <h2>Ta journée</h2>
+  <label class="line" for="lfSleep"><span>Heures de sommeil cette nuit</span><input type="text" id="lfSleep" inputmode="decimal" autocomplete="off"></label>
+  <label class="line" for="lfMove"><span>Minutes de mouvement aujourd'hui<small>Marche rapide, sport</small></span><input type="text" id="lfMove" inputmode="numeric" autocomplete="off"></label>
+  <label class="line" for="lfScreen"><span>Écran coupé au moins 30 minutes avant de dormir</span><input type="checkbox" id="lfScreen" role="switch"></label>
+  <button class="btn wide" id="lfSave" type="button">Enregistrer</button>
+  <p class="muted small" id="lfMsg" role="status"></p>
 </div>
-<h2 style="font-size:21px;margin:22px 0 10px">Les 12 semaines</h2>
+<div class="card" id="lfSum"></div>
+<details class="fold how">
+  <summary><span class="t">Pourquoi ça compte</span></summary>
+  <p class="muted" style="margin:0 0 8px">Le sommeil et le mouvement pèsent plus sur ta performance mentale que n'importe quel exercice. Note ta journée.</p>
+</details>
+</div>
+<div data-pp="sem" hidden>
 <div id="allWeeks"></div>
+</div>
 </section>
 <section data-view="set" hidden>
 <div class="card"><h2>Apparence</h2><button class="btn ghost" id="themeBtn" type="button">Changer de thème</button></div>
@@ -469,8 +517,11 @@ function render(){
   $('fcHint').textContent='Bloc de '+FM[w]+' minutes sur une seule tâche. Touche « Distraction » chaque fois que ton attention part.';
   if(!fT)$('fcClock').textContent=('0'+FM[w]).slice(-2)+':00';
   $('stSpan').textContent=S.span||'-';$('stSprint').textContent=S.sprint||'-';$('stFocus').textContent=S.focusMin;
+  $('stRecall').textContent=S.recall||'-';$('stStroop').textContent=S.stroop||'-';$('stRt').textContent=S.rt||'-';
   $('czBack').hidden=!S.bak;
   var L=S.log.slice(-8).reverse();
+  $('brMore').hidden=L.length<=3;
+  $('brMore').textContent=$('brScores').classList.contains('all')?'Voir moins':'Voir les '+L.length+' derniers';
   $('brScores').innerHTML=L.length?L.map(function(l){return '<div class="logline"><span>'+new Date(l.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+esc(l.k)+'</span><span>'+esc(l.v)+'</span></div>';}).join(''):'<p class="muted" style="margin:0">Aucun résultat pour l’instant. Lance un exercice.</p>';
   $('jm').hidden=[1,30,60,90].indexOf(d)<0;
   renderExtra();
@@ -641,14 +692,17 @@ $('rcOk').addEventListener('click',function(){
 });
 
 /* hygiène de vie, instantanés */
-function today(){return new Date().toISOString().slice(0,10);}
+function dayKey(back){var d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString('sv-SE');}
+function today(){return dayKey(0);}
 function renderExtra(){
   var k,days=[],i,sl=[],mv=0,sc=0,L=S.life||{};
-  for(i=0;i<7;i++){k=new Date(Date.now()-i*86400000).toISOString().slice(0,10);if(L[k])days.push(L[k]);}
+  for(i=0;i<7;i++){k=dayKey(i);if(L[k])days.push(L[k]);}
   days.forEach(function(x){if(x.sleep>0)sl.push(x.sleep);if(x.move>=30)mv++;if(x.screen)sc++;});
   var avg=sl.length?(sl.reduce(function(a,b){return a+b;},0)/sl.length):0;
-  $('lfSum').innerHTML=days.length?('Sur '+(days.length>1?'tes '+days.length+' derniers jours notés':'ton dernier jour noté')+' : sommeil moyen '+avg.toFixed(1).replace('.',',')+' h, mouvement d’au moins 30 min '+mv+' jour'+(mv>1?'s':'')+', écran coupé '+sc+' fois.'+(avg&&avg<7?' Sous 7 heures de moyenne : c’est le premier levier à corriger, avant tout exercice.':'')):'<span class="muted">Aucun jour noté pour l’instant.</span>';
+  var n=days.length,un=function(v){return String(v).replace('.',',');};
+  $('lfSum').innerHTML='<div class="head"><h2>Sur 7 jours</h2><span class="muted">'+(n?n+' jour'+(n>1?'s':'')+' noté'+(n>1?'s':''):'')+'</span></div>'+(n?'<div class="trio"><div><b>'+un(avg.toFixed(1))+' h</b>sommeil moyen</div><div><b>'+mv+'</b>jour'+(mv>1?'s':'')+' avec 30 min de mouvement</div><div><b>'+sc+'</b>fois l’écran coupé</div></div>'+(avg&&avg<7?'<p class="small" style="color:var(--amber)">Sous 7 heures de moyenne : c’est le premier levier à corriger, avant tout exercice.</p>':''):'<p class="muted" style="margin:8px 0 0">Aucun jour noté pour l’instant.</p>');
   var rows=S.snap||[];
+  renderEvo(rows);
   $('snTab').innerHTML=rows.length?'<table style="width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums"><tr style="text-align:left;color:var(--muted)"><th>Jour</th><th>Empan</th><th>Sprint</th><th>Stroop</th><th>Réaction</th><th>Rappel</th></tr>'+rows.map(function(r){return '<tr style="border-top:1px solid var(--line)"><td>'+r.d+'</td><td>'+(r.span||'-')+'</td><td>'+(r.sprint||'-')+'</td><td>'+(r.stroop?r.stroop+' ms':'-')+'</td><td>'+(r.rt?r.rt+' ms':'-')+'</td><td>'+(r.recall||'-')+'</td></tr>';}).join('')+'</table>':'<span class="muted">Aucun instantané.</span>';
 }
 $('lfSave').addEventListener('click',function(){
@@ -934,6 +988,7 @@ function go(id){
   var ex=el.closest('[data-ex]');
   if(ex){openEx(ex.getAttribute('data-ex'));return;}
   if(id==='exList'){exSel=null;show('exos');return;}
+  var pp=el.closest('[data-pp]');if(pp)progShow(pp.getAttribute('data-pp'));
   var pane=el.closest('[data-pane]');if(pane)memShow(pane.getAttribute('data-pane'));
   var box=el.closest('details.fold')||el.closest('.card');
   show(el.closest('[data-view]').getAttribute('data-view'));
@@ -979,6 +1034,24 @@ $('cpGo').addEventListener('click',function(){
   else{cpShow(1);}
 });
 cpRestore();
+
+/* évolution entre le premier et le dernier instantané (lecture seule) */
+function renderEvo(rows){
+  if(rows.length<2){$('evoBox').innerHTML='<p class="muted" style="margin:0 0 4px">Enregistre au moins deux instantanés, aux jours 1 et 30 par exemple, pour voir ton évolution.</p>';return;}
+  var a=rows[0],b=rows[rows.length-1];
+  var M=[['span','Empan',1,''],['sprint','Calcul',1,''],['recall','Mots',1,''],['stroop','Stroop',-1,' ms'],['rt','Réaction',-1,' ms']];
+  var h=M.filter(function(m){return a[m[0]]&&b[m[0]];}).map(function(m){
+    var d=b[m[0]]-a[m[0]],good=d*m[2]>0,txt=!d?'stable':(m[2]<0?Math.abs(d)+' ms plus '+(good?'vite':'lent'):(d>0?'+':'−')+Math.abs(d));
+    return '<div class="evo"><span>'+m[1]+'</span><span>'+a[m[0]]+' → '+b[m[0]]+m[3]+' · <b class="'+(!d?'same':(good?'':'down'))+'">'+txt+'</b></span></div>';
+  }).join('');
+  $('evoBox').innerHTML='<p class="muted" style="margin:0;font-size:13px">Jour '+a.d+' → jour '+b.d+'</p>'+(h||'<p class="muted">Aucun score commun à comparer.</p>');
+}
+function progShow(p){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pp]'),function(d){d.hidden=d.getAttribute('data-pp')!==p;});
+  Array.prototype.forEach.call($('progSeg').children,function(x){x.setAttribute('aria-pressed',x.getAttribute('data-p')===p);});
+}
+$('progSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(b)progShow(b.getAttribute('data-p'));});
+$('brMore').addEventListener('click',function(){$('brScores').classList.toggle('all');render();});
 
 /* sauvegarde */
 $('bkCopy').addEventListener('click',function(){
