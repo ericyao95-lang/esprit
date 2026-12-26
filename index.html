@@ -95,6 +95,31 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 <div class="card dd" id="brWeek"></div>
 
 <div class="card">
+  <h2>Révision du soir</h2>
+  <div id="evSoir">
+    <p class="muted" style="margin:0">Avant de dormir, environ 10 minutes, livres et notes fermés. Le matin, tu vérifies ce qui est resté.</p>
+    <label for="evNotes">1. Écris de mémoire ce que tu as appris aujourd'hui</label><textarea id="evNotes" rows="4"></textarea>
+    <p>2. Fais tes cartes du jour, en répondant avant de voir la réponse. <a href="#cdCard" style="color:var(--accent)">Aller aux cartes</a></p>
+    <p>3. Dors. Vise au moins 7 heures.</p>
+    <div class="row"><button class="btn" id="evDone" type="button">J'ai fini, je vais dormir</button></div>
+  </div>
+  <div id="evAttente" hidden>
+    <p>Révision du soir enregistrée. Dors bien. Le rappel du matin s'ouvrira à partir de <b id="evHeure"></b>.</p>
+    <div class="row"><button class="btn ghost" id="evEdit" type="button">Modifier ma révision</button></div>
+  </div>
+  <div id="evMatin" hidden>
+    <label for="evRecall" style="margin-top:0">Sans rien relire, écris ce que tu te rappelles de ta dernière révision du soir</label><textarea id="evRecall" rows="4"></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn" id="evCompare" type="button">Comparer</button></div>
+    <div id="evComp" hidden>
+      <p class="muted" style="margin:14px 0 4px">Ce que tu avais écrit :</p>
+      <p id="evOld" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px"></p>
+      <div class="row"><button class="btn ghost" type="button" data-ev="l'essentiel">J'ai retrouvé l'essentiel</button><button class="btn ghost" type="button" data-ev="une partie">Une partie</button><button class="btn ghost" type="button" data-ev="presque rien">Presque rien</button></div>
+    </div>
+  </div>
+  <p class="muted" id="evMsg" role="status" style="margin:10px 0 0"></p>
+</div>
+
+<div class="card">
   <h2>Concentration</h2>
   <p class="muted" id="fcHint" style="margin:0"></p>
   <div class="clock" id="fcClock">20:00</div>
@@ -205,7 +230,7 @@ label{display:block;font-weight:600;margin:12px 0 6px}
   <p class="muted" style="margin:12px 0 0">Si tu ne peux pas remplir un champ, c'est le signal : la compréhension n'est pas encore là. Relis, puis recommence avant de passer à la suite.</p>
 </div>
 
-<div class="card">
+<div class="card" id="cdCard">
   <h2>Mémoire durable : cartes de révision</h2>
   <p class="muted" style="margin:0 0 10px">Se tester soi-même et espacer les révisions sont, d'après la recherche, parmi les méthodes les plus efficaces pour retenir. Écris une question et sa réponse. L'application te la repose à J+1, J+3, J+7, J+14, J+30 puis J+60. Essaie de répondre à voix haute avant de voir la réponse.</p>
   <div id="cdDue"></div>
@@ -253,7 +278,7 @@ label{display:block;font-weight:600;margin:12px 0 6px}
 <script>
 (function(){
 var KEY='esprit-v1';
-var DEF=function(){return {start:0,span:0,sprint:0,focusMin:0,log:[],cards:[],stroop:0,rt:0,recall:0,life:{},snap:[]};};
+var DEF=function(){return {start:0,span:0,sprint:0,focusMin:0,log:[],cards:[],stroop:0,rt:0,recall:0,life:{},snap:[],eve:null};};
 var S=DEF();
 try{var raw=localStorage.getItem(KEY);if(raw){S=Object.assign(DEF(),JSON.parse(raw));}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -306,6 +331,7 @@ function render(){
   $('brScores').innerHTML=L.length?L.map(function(l){return '<div class="logline"><span>'+new Date(l.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+esc(l.k)+'</span><span>'+esc(l.v)+'</span></div>';}).join(''):'<p class="muted" style="margin:0">Aucun résultat pour l’instant. Lance un exercice.</p>';
   if([1,30,60,90].indexOf(d)>-1){$('brWeek').insertAdjacentHTML('beforeend','<p style="margin-top:12px"><span class="chip a">Jour de mesure</span>Fais aujourd’hui le Stroop, le temps de réaction, le rappel de 10 mots, l’empan et le sprint, puis enregistre un instantané.</p>');}
   renderExtra();
+  renderEve();
   $('allWeeks').innerHTML=BR.map(function(b,i){return '<details'+(i===w?' open class="now"':'')+'><summary>Semaine '+(i+1)+' : '+b[0]+(i===w?' (en cours)':'')+'</summary><p><span class="chip">Concentration</span>'+b[1]+'</p><p><span class="chip">Mémoire</span>'+b[2]+'</p><p><span class="chip">Raisonnement</span>'+b[3]+'</p></details>';}).join('');
 }
 
@@ -581,6 +607,36 @@ $('cdAdd').addEventListener('click',function(){
   if(!q||!a){$('cdMsg').textContent='Écris la question et la réponse.';return;}
   S.cards.push({q:q,a:a,box:0,due:Date.now()});$('cdQ').value='';$('cdA').value='';$('cdMsg').textContent='Carte ajoutée.';save();renderCards();
 });
+
+/* révision du soir, rappel du matin */
+var EV_MIN=5*3600000,EV_MAX=48*3600000;
+function renderEve(){
+  var e=S.eve,age=e?Date.now()-e.t:0,mode=!e||age>=EV_MAX?'soir':(age<EV_MIN?'attente':'matin');
+  $('evSoir').hidden=mode!=='soir';$('evAttente').hidden=mode!=='attente';$('evMatin').hidden=mode!=='matin';
+  if(mode==='attente')$('evHeure').textContent=new Date(e.t+EV_MIN).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}
+$('evDone').addEventListener('click',function(){
+  var n=$('evNotes').value.trim();
+  if(!n){$('evMsg').textContent='Écris au moins une ligne, même courte.';return;}
+  S.eve={t:Date.now(),notes:n};save();
+  $('evNotes').value='';$('evRecall').value='';$('evComp').hidden=true;$('evMsg').textContent='';renderEve();
+});
+$('evEdit').addEventListener('click',function(){
+  if(S.eve)$('evNotes').value=S.eve.notes;
+  S.eve=null;save();renderEve();
+});
+$('evCompare').addEventListener('click',function(){
+  if(!S.eve)return;
+  if(!$('evRecall').value.trim()){$('evMsg').textContent='Essaie d’abord : écris ce qui te revient, ou « rien ».';return;}
+  $('evMsg').textContent='';$('evOld').textContent=S.eve.notes;$('evComp').hidden=false;
+});
+$('evComp').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-ev]');if(!b||!S.eve)return;
+  S.eve=null;$('evRecall').value='';$('evComp').hidden=true;
+  $('evMsg').textContent='Rappel du matin noté. À ce soir.';
+  blog('Rappel du matin',b.getAttribute('data-ev'));
+});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)renderEve();});
 
 /* sauvegarde */
 $('bkCopy').addEventListener('click',function(){
