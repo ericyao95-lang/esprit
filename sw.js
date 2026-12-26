@@ -1,5 +1,5 @@
 /* En ligne : toujours la version récente. Hors ligne ou réseau lent : la copie en cache. */
-var CACHE='esprit-reinit-1';
+var CACHE='esprit-routine-1';
 var FILES=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-180.png'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:'reload'});}));}).then(function(){return self.skipWaiting();}));
