@@ -214,10 +214,11 @@ details.ev[open]{padding-bottom:12px}
 #lsHide.arm{background:var(--amber-bg);color:var(--amber)}
 #rzBtn.arm,#rzUndo.arm{color:var(--amber);border-color:var(--amber)}
 /* toutes mes cartes */
-#allQ{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
-#allList .t small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--muted)}
-#allList .ev p{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
-#allList .t{overflow-wrap:anywhere}
+#allQ,#xpQ{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+#allList .t small,#xpList .t small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--muted)}
+#allList .ev p,#xpList .ev p{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
+#allList .t,#xpList .t{overflow-wrap:anywhere}
+#xpList .ev p b{display:block;font-size:12px;font-weight:600;color:var(--muted);font-family:inherit}
 </style>
 </head>
 <body>
@@ -435,6 +436,13 @@ details.ev[open]{padding-bottom:12px}
   <div class="row two"><button class="btn ghost" id="cpPrev" type="button">Retour</button><button class="btn" id="cpNext" type="button">Suivant</button><button class="btn" id="cpGo" type="button" hidden>Créer mes cartes</button></div>
   <p class="muted small" id="cpMsg" role="status"></p>
 </div>
+<details class="fold" id="xpFold">
+  <summary><span class="t">Toutes mes explications<small id="xpCount"></small></span></summary>
+  <div>
+    <input type="search" id="xpQ" placeholder="Chercher un sujet" aria-label="Chercher un sujet" autocomplete="off">
+    <div id="xpList"></div>
+  </div>
+</details>
 <details class="fold how">
   <summary><span class="t">Comment ça marche</span></summary>
   <p class="muted" style="margin:0 0 8px">Comprendre, c'est pouvoir expliquer avec tes mots, dire pourquoi, et donner un exemple. Lis 20 minutes un texte de ton domaine (finance, audit, data), ferme-le, puis remplis ces champs de mémoire. Ton explication devient ensuite trois cartes de révision espacée : ce que tu retiens, c'est ta compréhension et pas des phrases apprises par cœur.</p>
@@ -543,7 +551,7 @@ details.ev[open]{padding-bottom:12px}
 <script>
 (function(){
 var KEY='esprit-v1';
-var DEF=function(){return {start:0,span:0,sprint:0,focusMin:0,log:[],cards:[],stroop:0,rt:0,recall:0,life:{},snap:[],eve:null,mat:null,bak:null,draft:null,theme:'',pk:null,ls:null};};
+var DEF=function(){return {start:0,span:0,sprint:0,focusMin:0,log:[],cards:[],stroop:0,rt:0,recall:0,life:{},snap:[],eve:null,mat:null,bak:null,draft:null,expl:[],theme:'',pk:null,ls:null};};
 var S=DEF();
 try{var raw=localStorage.getItem(KEY);if(raw){S=Object.assign(DEF(),JSON.parse(raw));}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -846,6 +854,7 @@ $('cpGo').addEventListener('click',function(){
   if(!t||(!e&&!w&&!x)){$('cpMsg').textContent='Indique le sujet et au moins une réponse.';return;}
   var add=function(q,a){if(a){S.cards.push({q:q,a:a,box:0,due:Date.now()});n++;}};
   add('Explique avec tes mots : '+t,e);add('Pourquoi ? '+t,w);add('Donne un exemple concret : '+t,x);
+  S.expl.push({d:Date.now(),t:t,e:e,w:w,x:x,g:g});
   save();
   ['cpTitle','cpExp','cpWhy','cpEx','cpGap'].forEach(function(id){$(id).value='';});
   $('cpMsg').textContent=n+' carte'+(n>1?'s':'')+' créée'+(n>1?'s':'')+'.'+((e&&w&&x)?'':' Il manque des champs : compréhension à compléter.');
@@ -906,6 +915,37 @@ function cardsRefresh(){
 setInterval(cardsRefresh,3000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)cardsRefresh();});
 
+/* toutes mes explications : les nouvelles sont mémorisées, les anciennes relues depuis les cartes */
+function explications(){
+  var liste=(S.expl||[]).slice().reverse(),connus={},anciens={},ordre=[];
+  liste.forEach(function(o){connus[o.t]=1;});
+  var P=[['Explique avec tes mots : ','e'],['Pourquoi ? ','w'],['Donne un exemple concret : ','x']];
+  S.cards.forEach(function(c){
+    P.forEach(function(p){
+      if(c.q.indexOf(p[0])!==0)return;
+      var t=c.q.slice(p[0].length);if(connus[t])return;
+      if(!anciens[t]){anciens[t]={t:t};ordre.push(anciens[t]);}
+      anciens[t][p[1]]=c.a;
+    });
+  });
+  return liste.concat(ordre.reverse());
+}
+function renderExpl(){
+  var tout=explications(),n=tout.length;
+  $('xpCount').textContent=n?n+' explication'+(n>1?'s':''):'Aucune pour l’instant';
+  if(!$('xpFold').open)return;
+  var q=plat($('xpQ').value.trim()),ouvertes={};
+  Array.prototype.forEach.call($('xpList').querySelectorAll('details[open]'),function(d){ouvertes[d.getAttribute('data-k')]=1;});
+  var h=tout.filter(function(o){return !q||plat([o.t,o.e,o.w,o.x,o.g].join(' ')).indexOf(q)>-1;}).map(function(o){
+    var k=esc((o.d||'')+o.t),bloc=function(titre,v){return v?'<p><b>'+titre+'</b>'+esc(v)+'</p>':'';};
+    return '<details class="ev" data-k="'+k+'"'+(ouvertes[(o.d||'')+o.t]?' open':'')+'><summary><span class="t">'+esc(o.t)+(o.d?'<small>'+new Date(o.d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'</small>':'')+'</span></summary>'
+      +bloc('Mon explication',o.e)+bloc('Pourquoi',o.w)+bloc('Mon exemple',o.x)+bloc('Pas encore compris',o.g)+'</details>';
+  }).join('');
+  $('xpList').innerHTML=h||'<p class="muted" style="margin:8px 0 0">'+(n?'Aucun sujet ne correspond.':'Tes explications apparaîtront ici après « Créer mes cartes ».')+'</p>';
+}
+$('xpFold').addEventListener('toggle',renderExpl);
+$('xpQ').addEventListener('input',renderExpl);
+
 var INT=[1,3,7,14,30,60],cdShown=false;
 var TRASH='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 function renderCards(){
@@ -923,6 +963,7 @@ function renderCards(){
   cdN=due.length;
   renderPack();
   renderAll();
+  renderExpl();
   if(!c)return;
   if($('cdShow'))$('cdShow').addEventListener('click',function(){cdShown=true;renderCards();});
   if($('cdYes'))$('cdYes').addEventListener('click',function(){c.box=Math.min(5,(c.box||0)+1);c.due=Date.now()+INT[c.box]*86400000;cdShown=false;save();renderCards();});
@@ -1292,7 +1333,7 @@ function rzConfirm(btn,texte,note){
   rzT=setTimeout(rzBtns,5000);return false;
 }
 $('rzBtn').addEventListener('click',function(){
-  var vide=!S.cards.length&&!S.log.length&&!S.snap.length&&!Object.keys(S.life).length&&!S.span&&!S.sprint&&!S.recall&&!S.stroop&&!S.rt&&!S.focusMin&&!S.eve&&!S.draft&&!S.pk&&!(S.ls&&(S.ls.on||Object.keys(S.ls.done).length))&&!(S.mat&&S.mat.done.length)&&bday()===1;
+  var vide=!S.cards.length&&!S.log.length&&!S.snap.length&&!Object.keys(S.life).length&&!S.span&&!S.sprint&&!S.recall&&!S.stroop&&!S.rt&&!S.focusMin&&!S.eve&&!S.draft&&!S.pk&&!(S.expl&&S.expl.length)&&!(S.ls&&(S.ls.on||Object.keys(S.ls.done).length))&&!(S.mat&&S.mat.done.length)&&bday()===1;
   if(vide){$('rzMsg').textContent='Tout est déjà à zéro.';return;}
   if(!rzConfirm(this,'Confirmer : tout effacer','Touche encore une fois pour effacer.'))return;
   try{localStorage.setItem(AV,JSON.stringify(S));}catch(e){$('rzMsg').textContent='Impossible de garder une copie : rien n’a été effacé.';return;}
